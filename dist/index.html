@@ -68,86 +68,178 @@ h1{font-size:clamp(52px,6.1vw,86px)}.intro{align-self:end}.intro p{margin:24px 0
 section.wrap,.block{padding-block:96px}.split{grid-template-columns:43% 50%;gap:7%}.copy{position:sticky;top:120px;align-self:start}.grid{grid-template-columns:repeat(3,1fr);column-gap:5%;margin-top:46px}.grid article{padding:32px 0}.tabs{grid-template-columns:repeat(4,1fr);margin-top:0}.comparison{padding:30px}.metric .dual span{min-height:1.5em}.dual{gap:32px}figcaption{font-size:16px}}
 @media(prefers-reduced-motion:no-preference){.reveal{transition:opacity .65s,transform .7s cubic-bezier(.2,.7,.2,1)}.before{opacity:0;transform:translateY(24px)}.before .bar i{transform:scaleX(0)}.row svg{transition:transform .7s .1s}.before svg{transform:scale(.55) translateY(18px)}.pill{animation:rise .7s .15s backwards}@keyframes rise{from{opacity:0;transform:translateY(15px)}}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+:root{--mint:#93e8c2}
+header .wrap{gap:24px}.place{margin-right:auto}.talk{padding:10px 18px;border-radius:32px;background:#8eeac112;color:var(--mint);border:1px solid #8eeac138;font-size:15px}
+.hero{background:radial-gradient(ellipse at 73% 50%,#28443f77,transparent 46%),linear-gradient(145deg,#20262e 0%,#13171c 74%)}
+.hero .wrap{min-height:auto;padding:clamp(55px,6vw,95px) 0;gap:24px 3%;align-content:center}
+.hero h1{font-size:clamp(56px,6.5vw,92px);line-height:1;letter-spacing:-.063em}
+.hero .intro p{max-width:485px}.hero .label{margin:0 0 20px;font-size:13px}
+.clock{width:min(32vw,410px)}.clock strong{font-size:32cqw}.clock small{font-size:8cqw}
+.ctas{display:flex;align-items:center;gap:22px;align-self:start;flex-wrap:wrap}.ctas a{font-weight:600;font-size:16px}.ctas .pill{margin:0}.sub{padding:11px 0;color:#d7e2e3}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding:32px 0 44px}
+.stats div{padding:0 12%;border-left:1px solid var(--line)}.stats div:first-child{padding:0;border:0}
+.stats strong{display:block;font-size:clamp(30px,3.6vw,54px);font-weight:500;letter-spacing:-.055em;line-height:1.2}.stats span{display:block;color:var(--gray);font-size:16px;margin-top:5px}
+.panel,.comparison{background:linear-gradient(133deg,#2a323c,#1a1f25);box-shadow:inset 0 1px #ffffff18,0 16px 40px #0004;border:1px solid var(--line);border-radius:26px;padding:26px}
+.panel h3{margin-bottom:20px}.panel p{margin:12px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.chips button,.chip{color:#d0dadf;background:#ffffff08;border:1px solid var(--line);border-radius:26px;padding:10px 15px;font-size:15px;min-height:44px}
+.chips button[aria-pressed=true],.chip:hover,.talk:hover{background:var(--mint);color:#10261b}
+#scenario{font-size:26px;margin:0 0 18px;min-height:2.2em}
+#tags{margin-top:18px;font-size:15px;color:var(--gray);min-height:3em}
+.compareRow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;padding:18px 0;color:#bfccd2;border-bottom:1px solid var(--line)}
+.compareRow strong{font-size:20px;color:#f3f5f8;font-weight:500;text-align:right;letter-spacing:-.03em}
+.compareRow em{font-size:22px;font-weight:600}
+.comparison .bar{margin:0 0 14px}
+.tabs2{display:flex;gap:8px;margin-bottom:20px}.tabs2 button{flex:1;min-height:44px;background:#ffffff08;border-radius:15px;font-size:15px}.tabs2 button[aria-pressed=true]{background:#8fe5bd26;color:var(--mint)}
+#slide{min-height:165px}.row{grid-template-columns:42px 1fr}.row b,.avatar{display:grid;place-items:center;border-radius:50%;width:40px;height:40px;background:#91e9c017;color:var(--mint);border:1px solid #91e9c031;font-weight:500}
+.rows{margin-top:32px}.rows h3{font-size:20px}.mock{min-height:230px;background:radial-gradient(ellipse at top right,#38595255,transparent 70%),#15191e;border-radius:17px;padding:20px;box-shadow:inset 0 1px 10px #0003}
+#photo{width:100%;height:auto;max-height:540px;object-fit:contain}#file{position:absolute;width:1px;height:1px;opacity:0}#file:focus-visible+label{outline:2px solid white}.chip{cursor:pointer;display:inline-block}.small{font-size:14px;color:var(--gray)}
+#contact .pill{margin:22px 0 12px;width:100%}.person{display:flex;align-items:center;gap:16px}.person h3{margin:0}.avatar{width:60px;height:60px;font-size:26px;background:linear-gradient(140deg,#b3f3d5,#69c7a0);color:#14251e}
+.whatsapp{display:grid;justify-items:center;width:100%;gap:2px;border-color:#91e9c050}.whatsapp span{font-size:14px;letter-spacing:.03em}.avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover}.rate h3{margin-bottom:10px}.pricewrap{margin-top:40px}.pricewrap .compareRow:last-child{border-bottom:0}
+@media(max-width:799px){
+header .wrap{gap:10px}.place{display:none}.talk{padding:9px 15px;font-size:14px}
+.hero{background:radial-gradient(ellipse at 50% 55%,#2b4b4470,transparent 56%),linear-gradient(#20252c,#15181d)}
+.hero .wrap{min-height:calc(100svh - 61px - env(safe-area-inset-top));padding:32px 0;gap:22px;align-content:space-evenly}.hero .label{margin-bottom:13px;font-size:12px}.hero h1{font-size:clamp(42px,12.6vw,65px)}
+.clock{width:min(70vw,33svh,320px)}.ctas{flex-direction:column;gap:3px}.ctas .pill{width:100%}.intro p{font-size:16px}.stats{grid-template-columns:1fr 1fr 1fr;gap:5px;padding:24px 0 30px}.stats div{padding:0 0 0 10px}.stats span{font-size:13px;line-height:1.35}.stats strong{font-size:clamp(26px,7vw,34px)}
+.panel,.comparison{padding:18px;border-radius:22px}.compareRow strong,.compareRow em{font-size:17px}.compareRow{font-size:15px}.chips button{padding:9px 12px;font-size:14px}.tabs2 button{font-size:14px}.chips{gap:6px}
+#scenario{font-size:22px}.tabs2{position:sticky;top:65px;z-index:1;background:#252c33;border-radius:15px}.hero figcaption{margin-top:15px}.pricewrap{margin-top:16px}}
+@media(max-height:720px) and (max-width:799px){.hero .wrap{padding:20px 0;gap:14px}.hero h1{font-size:40px}.clock{min-width:180px;width:30svh}.intro p{margin-top:11px}.hero .label{margin-bottom:9px}}
 </style></head>
-<body><header><div class="wrap"><a href="#top" class="brand"><b>P</b>Парковка рядом</a><span class="place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Москва</span></div><div id="progress"></div></header>
+<body><header><div class="wrap"><a href="#top" class="brand"><b>P</b>Парковка рядом</a><span class="place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Москва</span><a class="talk" href="#contact">Связаться</a></div><div id="progress"></div></header>
 <main id="top">
 <div class="hero"><div class="wrap">
-<div class="intro"><h1>Парковка<br><em>за минуту</em></h1>
-<p>Помогу внести ваш автомобиль в реестр для бесплатной парковки на выделенных местах в Москве.</p></div>
+<div class="intro"><div class="label">Москва · Льготная парковка</div><h1>Парковка<br><em>за минуту</em></h1>
+<p>Помогу внести ваш автомобиль в реестр для бесплатной парковки на местах для людей с инвалидностью.</p></div>
 <figure><div class="clock"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="35" stroke-dasharray="165 220"/><circle class="arc" cx="50" cy="50" r="35"/></svg><div><strong>1<small>мин</small></strong><span>на поиск места</span></div></div>
 <figcaption>Пример поездки · вместо <b>15–20 мин</b> поиска</figcaption></figure>
-<a class="pill" href="#how">Как это работает</a></div></div>
-<section class="wrap split" id="how"><div class="copy"><p class="label">Перед поездкой</p><h2>Три простых условия</h2><p>Льготой пользуется человек с инвалидностью, имеющий право на бесплатную парковку, или водитель, который его перевозит.</p><p>Ориентировочный срок подготовки и подачи заявления — 3–5 дней.</p></div>
-<div><article class="row"><svg viewBox="0 0 24 24"><path d="M14 2H4v20h9M14 2v6h6l-6-6m6 6v4M8 12h5m-5 4h3m3 2 3 3 5-6"/></svg><div><h3>Автомобиль в реестре</h3><p>Укажем марку и госномер в заявлении. После подтверждения сверим данные автомобиля в Федеральном реестре инвалидов.</p></div></article>
-<article class="row"><svg viewBox="0 0 24 24"><path d="M3 11l2-6h14l2 6M3 11h18l1 3v5H2v-5l1-3ZM4 19v2m16-2v2M5 15h2m10 0h2M2 9h1m18 0h1"/></svg><div><h3>Номера хорошо видны</h3><p>Проверьте оба номера. Камеры и контролёры должны видеть все буквы и цифры.</p></div></article>
-<article class="row"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="11" cy="7" r="1"/><path d="M11 10v3h4l2 4m-8-6a4 4 0 1 0 5 5"/></svg><div><h3>Знак «Инвалид»</h3><p>Установите жёлтый знак спереди или сзади автомобиля так, чтобы он был виден снаружи.</p></div></article></div></section>
+<div class="ctas"><a class="pill" href="#contact">Получить консультацию</a><a class="sub" href="#how">Как это работает</a></div></div></div>
+<div class="stats wrap"><div><strong>10%</strong><span>минимум мест</span></div><div><strong>299</strong><span>участков в примере</span></div><div><strong><em>0 ₽</em></strong><span>по льготе</span></div></div>
+<section class="wrap split" id="how"><div class="copy"><p class="label">Как это работает</p><h2>Четыре шага<br>до парковки</h2><p>Вы можете пользоваться льготой, если имеете на неё право или перевозите человека, которому она положена.</p>
+<div class="rows">
+<article class="row"><b>1</b><div><h3>Проверим запись в реестре</h3><p>Помогу с заявлением и сверкой госномера. Ориентир по подготовке и подаче — 3–5 дней.</p></div></article>
+<article class="row"><b>2</b><div><h3>Подготовьте автомобиль</h3><p>Разместите жёлтый знак «Инвалид» 150 × 150 мм спереди или сзади. Проверьте, хорошо ли видны оба номера.</p></div></article>
+<article class="row"><b>3</b><div><h3>Найдите выделенное место</h3><p>Ориентируйтесь на знак парковки 6.4, табличку 8.17 и разметку 1.24.3.</p></div></article>
+<article class="row"><b>4</b><div><h3>Припаркуйтесь</h3><p>Если место свободно, оставьте машину. На городской улице запускать платную сессию на таком месте по льготе не нужно.</p></div></article>
+</div></div>
+<div><div class="panel"><div class="mock" id="mock"><div class="label">Образец · Москва</div><h3>Парковочное разрешение</h3><div class="compareRow">Автомобиль<strong>А 000 АА 77</strong></div><div class="compareRow">Тип места<strong>Выделенное</strong></div><div class="compareRow">По льготе<em>0 ₽</em></div></div>
+<img id="photo" alt="Выбранное фото разрешения" hidden>
+<div class="chips"><input type="file" id="file" accept="image/*"><label class="chip" for="file">Вставить фото разрешения</label><button id="reset" hidden>Сбросить</button></div><p class="small" id="message" role="status">Фото видно только в этой вкладке. Проверка по реестру не выполняется.</p></div></div></section>
 <div class="quota block"><div class="wrap split"><div><p class="label">Не менее</p><div class="big"><span id="count">10</span>%</div><div class="bays" aria-hidden="true"><i>P</i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 <div class="copy"><h2>Каждое десятое место</h2><p>На парковках общего пользования для людей с инвалидностью выделяют не менее 10% мест и как минимум одно место.</p><p>Если такое место свободно, по льготе вы паркуетесь за <em>0 ₽</em>. Обычные места оплачиваются по тарифу.</p><a class="source" href="https://www.consultant.ru/document/cons_doc_LAW_8559/1f3d91284a26982ce51392b5fd178e392fe53404/">Статья 15 закона № 181-ФЗ</a></div></div></div>
+
+<section class="wrap split"><div class="copy"><p class="label">В городе</p><h2>Что меняется в поездке</h2><p>Сравните условия на улице, в загруженном центре и на закрытой стоянке.</p></div>
+<div class="panel"><div class="tabs2"><button>Места</button><button>Час пик</button><button>Заезд</button></div><div id="slide" aria-live="polite"></div></div></section>
 <section class="wrap"><h2>Где искать места</h2><div class="grid">
 <article><h3>Городские улицы</h3><p>В центре, на бульварах, набережных и Садовом кольце ориентируйтесь на знаки и разметку.</p></article>
 <article><h3>ТЦ и магазины</h3><p>На открытых и крытых стоянках проверьте места возле входов и лифтов.</p></article>
 <article><h3>Аэропорты и вокзалы</h3><p>Перед поездкой уточните, где расположены места у терминала и как выехать через шлагбаум.</p></article>
 <article><h3>Учреждения и клиники</h3><p>У поликлиник, больниц, школ, вузов и центров «Мои документы» проверьте схему подъезда.</p></article>
-<article><h3>Культура, спорт и парки</h3><p>Ищите обозначенные места у театров, музеев, концертных залов, стадионов и входов в парки.</p></article>
+<article><h3>Культура, спорт и парки</h3><p>Ищите обозначенные места у театров, музеев, концертных залов, стадионов, фитнес-клубов и входов в парки.</p></article>
 <article><h3>Деловые кварталы</h3><p>У бизнес-центров и жилых комплексов проверьте, открыт ли паркинг для общего пользования.</p></article>
 </div></section>
-<div class="rates block"><div class="wrap split"><div class="copy"><p class="label">Час пик</p><h2>Загруженные улицы Москвы</h2><p>Примеры из расчёта для центра города. Загрузка, число участков и диапазоны цен приведены для сравнения. Тариф конкретного места проверьте в приложении «Парковки России».</p><a class="source" href="https://parking.mos.ru/parking/street/rules/">Городские тарифы</a></div>
-<div><article class="rate"><h3>Динамический тариф</h3><strong>до 950 ₽/ч</strong><p>В примере 299 участков. Среди них Ильинка, Новая площадь, площадь Тверская Застава, Арбатская площадь, Большая Ордынка, Пятницкая, Болотная набережная, Никитский переулок и Рождественский бульвар.</p><div class="between">Занято обычных мест<b>85–95%</b></div><div class="bar"><i style="--w:90%"></i></div></article>
-<article class="rate"><h3>Повышенный фиксированный тариф</h3><strong>400–650 ₽/ч</strong><p>Дневной сценарий с 08:00 до 21:00. Тверская, Большая Дорогомиловская, Крымская набережная, улица Льва Толстого, Богоявленский переулок, Зацепа, улица Фадеева, Плющиха и Люсиновская.</p><div class="between">Занято обычных мест<b>80–90%</b></div><div class="bar"><i style="--w:85%"></i></div></article></div></div></div>
-<section class="wrap split" id="compare"><div class="copy"><p class="label">Сравнение</p><h2>Сколько времени вы сэкономите?</h2><p>Выберите поездку. В этих примерах выделенное место у входа свободно. Время поиска, расстояния и расходы зависят от ситуации.</p></div>
-<div><div class="tabs" role="group" aria-label="Цель поездки"><button data-scene="center">Центр</button><button data-scene="mall">ТЦ</button><button data-scene="airport">Аэропорт</button><button data-scene="office">Деловая встреча</button></div>
-<div class="comparison" aria-live="polite"><div class="dual"><span>Обычное место</span><span>Выделенное</span></div>
-<div class="metric"><p>Время поиска</p><div class="dual"><div><span id="cmpOldTime"></span><div class="bar"><i id="cmpOldTimeBar"></i></div></div><div><span>1 мин</span><div class="bar"><i style="--w:4%"></i></div></div></div></div>
-<div class="metric"><p>Путь пешком</p><div class="dual"><div><span id="cmpOldWalk"></span><div class="bar"><i id="cmpOldWalkBar"></i></div></div><div><span id="cmpNewWalk"></span><div class="bar"><i style="--w:5%"></i></div></div></div></div>
-<div class="metric"><p>Стоимость</p><div class="dual"><div id="cmpOldCost"></div><div>0 ₽</div></div></div>
-</div></div></section></main>
-<footer class="wrap"><a href="https://parking.mos.ru/parking/street/disabled/">Правила «Московского паркинга»</a><a href="#top">Наверх</a></footer>
+
+<div class="rates block"><div class="wrap split"><div class="copy"><p class="label">Час пик · 80–95%</p><h2>Загруженные улицы Москвы</h2><p>В примере для центра — 299 участков с динамическим тарифом. Цена меняется в зависимости от занятости улицы.</p><p>Цифры приведены для сравнения. Перед поездкой уточните тариф на конкретном участке.</p><a class="source" href="#prices">Сравнить тарифы</a></div>
+<div>
+<article class="rate"><h3>Динамический тариф</h3><strong>до 950 ₽/ч</strong><p>Ильинка, Новая площадь, площадь Тверская Застава, Никитский переулок, Рождественский бульвар, Арбатская площадь, Большая Ордынка, Пятницкая и Болотная набережная.</p><div class="between">Занято обычных мест<b>85–95%</b></div><div class="bar"><i style="--w:90%"></i></div></article>
+<article class="rate"><h3>Максимальный фиксированный тариф</h3><strong>650 ₽/ч</strong><p>Тверская, Большая Дорогомиловская, Крымская набережная, улица Льва Толстого, Богоявленский переулок и район Арбата.</p><div class="between">Занято обычных мест<b>80–90%</b></div><div class="bar"><i style="--w:85%"></i></div></article>
+<article class="rate"><h3>Дневной тариф · 08:00–21:00</h3><strong>400–500 ₽/ч</strong><p>Зацепа, улица Фадеева, Хомутовский тупик, Плющиха, Ружейный переулок, Библиотечная и Люсиновская улицы, Посланников переулок.</p></article>
+<article class="rate"><h3>Центр и вокзалы</h3><p>Китай-город, Тверская, Арбат, Замоскворечье, Якиманка, Хамовники, Казанский, Ярославский и Киевский вокзалы.</p></article>
+</div></div></div>
+<section class="wrap split" id="compare"><div class="copy"><p class="label">Сценарии поездок</p><h2>Куда вы едете?</h2><p>Выберите поездку и сравните время поиска и стоимость. В примерах выделенное место свободно.</p><div id="scenes" class="chips" role="group" aria-label="Поездка"></div></div>
+<div class="comparison" aria-live="polite"><h3 id="scenario"></h3>
+<div class="compareRow">Обычное место<strong id="old"></strong></div><div class="bar"><i id="time"></i></div>
+<div class="compareRow">Выделенное место<em>1 мин</em></div><div class="bar"><i style="--w:4%;background:var(--mint)"></i></div>
+<div class="compareRow">До входа<strong id="walk"></strong></div>
+<div class="compareRow">Обычный тариф<strong id="cost"></strong></div>
+<div class="compareRow">По льготе<em>0 ₽</em></div><p id="tags"></p></div></section>
+<section class="wrap split" id="prices"><div class="copy"><p class="label">Стоимость</p><h2>Сколько стоит час парковки</h2><p>Примеры городских тарифов из макета. Для расчёта выберите продолжительность стоянки.</p><div class="chips" id="hours"><button>1 час</button><button>2 часа</button><button>3 часа</button></div><a class="source" href="https://parking.mos.ru/parking/street/rules/">Городские тарифы</a></div><div id="pricesList" aria-live="polite"></div></section>
+<section id="contact" class="wrap split"><div class="copy"><p class="label">Консультация</p><h2>Обсудим вашу ситуацию</h2><p>Напишите, где планируете парковаться и нужна ли помощь с заявлением. Для первого вопроса достаточно описать ситуацию без документов.</p></div>
+<div class="panel"><div class="person"><div class="avatar">Г</div><div><h3>Георгий</h3><span>@KOTBHOPE</span></div></div><a class="pill" href="https://t.me/KOTBHOPE" target="_blank" rel="noopener noreferrer">Написать в Telegram</a><a class="chip whatsapp" href="https://wa.me/79999115020" target="_blank" rel="noopener noreferrer"><strong>Написать в WhatsApp</strong><span dir="ltr">+7 999 911-50-20</span></a></div></section>
+</main><footer class="wrap"><a href="https://parking.mos.ru/parking/street/disabled/">Правила «Московского паркинга»</a><a href="#top">Наверх</a></footer>
 <script>
-        const COMPARE_SCENES = {
-            center: {
-                oldTime: '18–25 мин',
-                oldTimeW: '92%',
-                oldWalk: '250–350 м',
-                oldWalkW: '84%',
-                newWalk: '15 м · у входа',
-                oldCost: 'до 950 ₽/ч'
-            },
-            mall: {
-                oldTime: '15–20 мин',
-                oldTimeW: '80%',
-                oldWalk: 'Верхние уровни',
-                oldWalkW: '76%',
-                newWalk: 'У дверей и лифта',
-                oldCost: 'Тариф ТЦ'
-            },
-            airport: {
-                oldTime: '12–18 мин',
-                oldTimeW: '74%',
-                oldWalk: 'Дальние ряды',
-                oldWalkW: '78%',
-                newWalk: '1-я линия терминала',
-                oldCost: 'Тариф зоны'
-            },
-            office: {
-                oldTime: '15–20 мин',
-                oldTimeW: '82%',
-                oldWalk: 'Соседний переулок',
-                oldWalkW: '72%',
-                newWalk: 'Прямо у входа в БЦ',
-                oldCost: '400–650 ₽/ч'
-            }
-        };
-const el=id=>document.getElementById(id),tabs=document.querySelectorAll('[data-scene]');
-function setCompareScene(key){
- const d=COMPARE_SCENES[key];
- for(const name of ['OldTime','OldWalk','NewWalk','OldCost']){
- const k=name[0].toLowerCase()+name.slice(1);
- el('cmp'+name).textContent=d[k];
- if(d[k+'W'])el('cmp'+name+'Bar').style.width=d[k+'W'];
- }
- tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scene===key)))
+const SCENARIOS = {
+        rush: {
+            badge: 'Центр в час пик',
+            title: 'Центр в час пик',
+            oldTime: '18–25 мин',
+            oldBar: '92%',
+            dist: '15 м',
+            cityRate: '950 ₽/ч',
+            tags: ['Китай-город', 'Тверская', 'Арбат', 'Замоскворечье']
+        },
+        meeting: {
+            badge: 'Деловая встреча',
+            title: 'Деловая встреча без опозданий',
+            oldTime: '15–20 мин',
+            oldBar: '80%',
+            dist: 'У входа БЦ',
+            cityRate: '650 ₽/ч',
+            tags: ['Большая Ордынка', 'Пятницкая ул.', 'ул. Льва Толстого', 'Хамовники']
+        },
+        terminal: {
+            badge: 'Вокзал и аэропорт',
+            title: 'Первая линия у вокзалов и аэропортов',
+            oldTime: '12–18 мин',
+            oldBar: '74%',
+            dist: '1-я линия',
+            cityRate: 'Тариф зоны',
+            tags: ['Казанский вокзал', 'Ярославский вокзал', 'Киевский вокзал', 'Аэропорты']
+        },
+        weekend: {
+            badge: 'ТЦ в выходные',
+            title: 'Торговые центры в выходные дни',
+            oldTime: '20–30 мин',
+            oldBar: '95%',
+            dist: 'У лифта ТЦ',
+            cityRate: 'Тариф ТЦ',
+            tags: ['Наземный паркинг', 'Подземный паркинг', 'У входов', 'Удобная ширина']
+        },
+        clinic: {
+            badge: 'Клиники и МФЦ',
+            title: 'Поликлиники, больницы и госучреждения',
+            oldTime: '10–15 мин',
+            oldBar: '68%',
+            dist: 'У крыльца',
+            cityRate: '400 ₽/ч',
+            tags: ['Поликлиники', 'Больницы', 'Мои документы', 'Школы и вузы']
+        },
+        evening: {
+            badge: 'Театры и парки',
+            title: 'Вечерний центр, театры и прогулки',
+            oldTime: '15–22 мин',
+            oldBar: '84%',
+            dist: 'У входа',
+            cityRate: '650 ₽/ч',
+            tags: ['Театры', 'Музеи', 'Стадионы', 'Парки отдыха']
+        },
+        sunday: {
+            badge: 'Воскресные зоны',
+            title: 'Улицы с платной парковкой по воскресеньям',
+            oldTime: '14–20 мин',
+            oldBar: '78%',
+            dist: 'Рядом с домом',
+            cityRate: '650–950 ₽/ч',
+            tags: ['ул. Тверская', 'Арбат', 'Крымская наб.', 'ул. Ильинка']
+        }
+    };
+
+    
+const el=id=>document.getElementById(id);
+function group(selector,render){
+ const buttons=[...document.querySelectorAll(selector+' button')];
+ buttons.forEach((b,i)=>b.onclick=()=>{buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render(i)});
+ buttons[0].click()
 }
-tabs.forEach(b=>b.onclick=()=>setCompareScene(b.dataset.scene));setCompareScene('center');
+const scenes=Object.values(SCENARIOS);
+for(const s of scenes){let b=document.createElement('button');b.textContent=s.badge;el('scenes').append(b)}
+group('#scenes',i=>{let s=scenes[i];el('scenario').textContent=s.title;el('old').textContent=s.oldTime;el('walk').textContent=s.dist;el('cost').textContent=s.cityRate;el('time').style.width=s.oldBar;el('tags').textContent=s.tags.join(' · ')})
+const slides=[['Ближе ко входу','На стоянках у клиник и торговых центров ищите обозначенные ряды рядом со входом или лифтом.'],['Обычные места заняты на 85–95%','Доля выделенных мест не показывает, сколько из них сейчас свободно. На случай плотной загрузки выберите запасную стоянку.'],['Без таймера на улице','На парковках со шлагбаумом заранее узнайте у оператора, как подтвердить льготу и выехать.']]
+group('.tabs2',i=>el('slide').innerHTML='<h3>'+slides[i][0]+'</h3><p>'+slides[i][1]+'</p>')
+group('#hours',i=>{document.querySelector('#prices h2').textContent=['Сколько стоит час парковки','Сколько стоят два часа','Сколько стоят три часа'][i];el('pricesList').innerHTML=['Динамический','Максимальный фиксированный','Зацепа и Фадеева','Плющиха и Люсиновская','Ночной тариф','Выделенное место по льготе'].map((name,j)=>'<div class="compareRow">'+name+(j===5?'<em>0 ₽</em>':'<strong>'+(j===0?'до ':'')+([950,650,500,400,200][j]*(i+1)).toLocaleString('ru-RU')+' ₽</strong>')+'</div>').join('')})
+let url;
+function resetPhoto(){if(url)URL.revokeObjectURL(url);el('photo').removeAttribute('src');el('file').value='';el('photo').hidden=el('reset').hidden=true;el('mock').hidden=false}
+el('file').onchange=e=>{const f=e.target.files[0];if(!f)return;resetPhoto();url=URL.createObjectURL(f);el('photo').onload=()=>{el('mock').hidden=true;el('photo').hidden=el('reset').hidden=false;el('message').textContent='Фото остаётся на устройстве.'};el('photo').onerror=()=>{resetPhoto();el('message').textContent='Не удалось открыть фото. Выберите JPEG или PNG.'};el('photo').src=url}
+el('reset').onclick=()=>{resetPhoto();el('message').textContent='Фото удалено из макета.'}
 function progress(){el('progress').style.transform='scaleX('+Math.max(0,Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)))+')'}
 addEventListener('scroll',progress,{passive:true});addEventListener('resize',progress);progress()
 if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -158,6 +250,6 @@ if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduc
  const t=performance.now();function tick(now){let v=Math.max(0,Math.min(1,(now-t)/850));el('count').textContent=Math.round(10*(1-(1-v)**3));if(v<1)requestAnimationFrame(tick)}requestAnimationFrame(tick)
  }
  }),{threshold:.1});
- document.querySelectorAll('.row,.big,.grid article,.rate,.comparison').forEach(n=>{n.classList.add('reveal','before');observer.observe(n)})
+ document.querySelectorAll('.row,.big,.grid article,.rate,.comparison,.panel').forEach(n=>{n.classList.add('reveal','before');observer.observe(n)})
 }
 </script></body></html>
