@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Парковка за минуту на территории Москвы</title>
+
+    <!-- Шрифт Inter (чистый гротеск без засечек) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ECFDF5',
+                            100: '#D1FAE5',
+                            500: '#10B981',
+                            600: '#059669',
+                            700: '#047857',
+                        },
+                        slateui: {
+                            50: '#F8FAFC',
+                            100: '#F1F5F9',
+                            200: '#E2E8F0',
+                            700: '#334155',
+                            800: '#1E293B',
+                            900: '#0F172A',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Стабильная ширина цифр без скачков макета */
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+
+        /* Плавное появление секций при вертикальном скролле */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Плавная анимация шкал */
+        .progress-bar {
+            transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Состояние активной интерактивной кнопки условия */
+        .cond-btn {
+            transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+        }
+        .cond-btn:active {
+            transform: scale(0.99);
+        }
+    </style>
+</head>
+<body class="bg-slateui-50 text-slateui-900 font-sans antialiased selection:bg-brand-100 selection:text-brand-700 overflow-x-hidden">
+
+    <!-- Индикатор прокрутки -->
+    <div class="fixed top-0 left-0 right-0 z-50 h-1 bg-slate-200/70">
+        <div id="scrollProgress" class="h-full w-0 bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500 transition-[width] duration-75"></div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- ВЕРХНЯЯ НАВИГАЦИЯ                                                   -->
+    <!-- =================================================================== -->
+    <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-lg border-b border-slate-200/80">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6">
+            <div class="flex items-center justify-between h-16">
+                <a href="#top" class="flex items-center gap-3 focus:outline-none">
+                    <span class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm">
+                        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </span>
+                    <div class="leading-tight">
+                        <span class="block text-sm font-bold text-slate-900 tracking-tight">Парковка за минуту</span>
+                        <span class="block text-[11px] text-slate-500 font-medium">Москва · Общественные стоянки</span>
+                    </div>
+                </a>
+
+                <nav class="hidden md:flex items-center gap-6" aria-label="Разделы">
+                    <a href="#conditions" class="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">Три условия</a>
+                    <a href="#quota" class="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">10% мест</a>
+                    <a href="#where" class="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">Где действует</a>
+                    <a href="#streets" class="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">Улицы</a>
+                    <a href="#mobility" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-emerald-600 transition-colors">Мобильность</a>
+                </nav>
+
+                <button id="mobileMenuBtn" type="button" aria-label="Меню" class="md:hidden p-2.5 rounded-xl text-slate-700 hover:bg-slate-100 border border-slate-200">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Мобильное меню -->
+        <div id="mobileMenu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1 shadow-lg">
+            <a href="#conditions" class="mobile-link block px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100">Три условия</a>
+            <a href="#quota" class="mobile-link block px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100">10% мест</a>
+            <a href="#where" class="mobile-link block px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100">Где действует</a>
+            <a href="#streets" class="mobile-link block px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100">Загруженные улицы</a>
+            <a href="#mobility" class="mobile-link block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-emerald-700 bg-emerald-50">Мобильность</a>
+        </div>
+    </header>
+
+    <main id="top">
+
+        <!-- =================================================================== -->
+        <!-- 1. HERO: ОФФЕР МОБИЛЬНОСТИ И ПАРКОВКИ ЗА 1 МИНУТУ                   -->
+        <!-- =================================================================== -->
+        <section class="pt-10 pb-14 sm:pt-16 sm:pb-20">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 space-y-10">
+
+                <div class="text-center max-w-3xl mx-auto space-y-5">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Свободная парковка на выделенных местах по всей Москве
+                    </div>
+
+                    <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.1]">
+                        Паркуйтесь на любой стоянке Москвы <span class="text-emerald-600">просто за минуту</span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto">
+                        Не тратьте время на круги по переулкам и поиск свободного места. Выделенные места всегда ближе ко входу — вы приезжаете по адресу, встаёте и сразу идёте по делам.
+                    </p>
+
+                    <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+                        <a href="#conditions" class="px-6 py-3.5 rounded-2xl bg-slate-900 text-white text-sm font-semibold hover:bg-emerald-600 transition-colors shadow-sm inline-flex items-center gap-2">
+                            Как это работает
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </a>
+                        <a href="#where" class="px-6 py-3.5 rounded-2xl bg-white border border-slate-200 text-slate-800 text-sm font-semibold hover:border-slate-300 hover:bg-slate-50 transition-colors">
+                            Где действует
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Визуальная карточка-симуляция скорости парковки -->
+                <div class="rounded-3xl bg-white border border-slate-200/90 shadow-lg shadow-slate-200/60 p-6 sm:p-8">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-slate-100">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                </svg>
+                            </span>
+                            <div>
+                                <h2 class="text-base font-bold text-slate-900">Ваша мобильность в цифрах</h2>
+                                <p class="text-xs text-slate-500">Переключите точку города, чтобы увидеть разницу</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Точка в городе">
+                            <button type="button" data-hero="center" class="hero-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white transition-colors">Центр</button>
+                            <button type="button" data-hero="mall" class="hero-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">ТЦ</button>
+                            <button type="button" data-hero="airport" class="hero-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">Аэропорт</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6">
+                        <!-- Обычная парковка -->
+                        <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-5 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Обычная парковка</span>
+                                <span id="heroOldTime" class="text-lg font-extrabold text-amber-600 tabular-nums">18–25 мин</span>
+                            </div>
+                            <div class="h-3 rounded-full bg-slate-200 overflow-hidden">
+                                <div id="heroOldBar" class="progress-bar h-full rounded-full bg-gradient-to-r from-amber-400 to-rose-500" style="width: 90%"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-xs text-slate-600">
+                                <span id="heroOldDesc">Поиск свободного места в соседних переулках</span>
+                                <span id="heroOldWalk" class="font-semibold text-slate-800 shrink-0 ml-2">~300 м пешком</span>
+                            </div>
+                        </div>
+
+                        <!-- Выделенное спецместо -->
+                        <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-5 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Выделенное спецместо</span>
+                                <span id="heroNewTime" class="text-lg font-extrabold text-emerald-700 tabular-nums">1 мин</span>
+                            </div>
+                            <div class="h-3 rounded-full bg-emerald-100 overflow-hidden">
+                                <div class="progress-bar h-full rounded-full bg-emerald-500" style="width: 10%"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-xs text-emerald-900">
+                                <span id="heroNewDesc">Сразу заезжаете на свободное место у входа</span>
+                                <span id="heroNewWalk" class="font-bold text-emerald-700 shrink-0 ml-2">15 м до двери</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 2. ТРИ КРУПНЫЕ ВЕРТИКАЛЬНЫЕ КНОПКИ С ГРАФИЧЕСКИМИ ИКОНКАМИ          -->
+        <!-- =================================================================== -->
+        <section id="conditions" class="py-14 sm:py-20 bg-white border-y border-slate-200/80">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
+
+                <div class="reveal text-center max-w-2xl mx-auto space-y-3">
+                    <span class="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold uppercase tracking-wider">Обязательные условия</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+                        Три простых пункта для спокойной парковки
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-600">
+                        Нажимайте на кнопки ниже, чтобы отметить готовность автомобиля — всё проверяется за пару секунд.
+                    </p>
+                </div>
+
+                <!-- Вертикальный стек из 3 интерактивных кнопок с графическими иконками -->
+                <div class="space-y-4" id="conditionsStack">
+
+                    <!-- КНОПКА 1: Жёлтый опознавательный знак 150×150 мм -->
+                    <button type="button" data-cond="sign" aria-pressed="true"
+                        class="cond-btn reveal w-full text-left rounded-3xl p-5 sm:p-6 border-2 border-emerald-500 bg-emerald-50/40 shadow-sm hover:shadow-md flex flex-col sm:flex-row sm:items-center gap-5">
+                        <!-- Графическая SVG-иконка жёлтого знака 150×150 -->
+                        <div class="shrink-0 w-16 h-16 rounded-2xl bg-amber-400 border-2 border-slate-900 shadow-sm flex flex-col items-center justify-center relative">
+                            <svg class="w-9 h-9 text-slate-900" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <circle cx="12" cy="5.5" r="2"></circle>
+                                <path d="M10.5 9.2a1.2 1.2 0 011.2-1.2h1.1a1.2 1.2 0 011.15.86l.95 3.14h2.6a1.1 1.1 0 011.04.74l1.2 3.5a1.1 1.1 0 11-2.08.72l-.94-2.76h-3.12a1.2 1.2 0 01-1.15-.86l-.4-1.34h-1.55v-2.8z"></path>
+                                <path d="M9.8 11.4a4.8 4.8 0 105.65 6.32 1 1 0 10-1.82-.84 2.8 2.8 0 11-3.3-3.68 1 1 0 00-.53-1.8z"></path>
+                            </svg>
+                            <span class="absolute -bottom-2 px-1.5 py-0.5 rounded bg-slate-900 text-[9px] font-bold text-amber-300 leading-none">150×150</span>
+                        </div>
+
+                        <div class="flex-1 space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Шаг 01</span>
+                                <span class="text-xs text-slate-400">•</span>
+                                <span class="text-xs font-medium text-slate-500">Спереди или сзади</span>
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-900">Жёлтый опознавательный знак 150×150 мм</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Стандартная наклейка или табличка спереди под лобовым стеклом либо на заднем стекле, не загораживая обзор. Регистрировать отдельно не нужно — достаточно купить или распечатать.
+                            </p>
+                        </div>
+
+                        <!-- Индикатор-переключатель -->
+                        <div class="shrink-0 flex items-center gap-2.5 self-end sm:self-center">
+                            <span class="cond-label text-xs font-bold text-emerald-700">Готово</span>
+                            <span class="cond-check w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-sm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            </span>
+                        </div>
+                    </button>
+
+                    <!-- КНОПКА 2: Читаемые государственные номера -->
+                    <button type="button" data-cond="plate" aria-pressed="true"
+                        class="cond-btn reveal w-full text-left rounded-3xl p-5 sm:p-6 border-2 border-emerald-500 bg-emerald-50/40 shadow-sm hover:shadow-md flex flex-col sm:flex-row sm:items-center gap-5">
+                        <!-- Графическая SVG-иконка читаемого госномера и камеры -->
+                        <div class="shrink-0 w-16 h-16 rounded-2xl bg-slate-900 text-white shadow-sm flex flex-col items-center justify-center p-2">
+                            <div class="w-full h-7 rounded-md bg-white border border-slate-300 flex items-center justify-between px-1.5">
+                                <span class="flex gap-0.5">
+                                    <span class="w-1.5 h-2.5 rounded-[1px] bg-slate-800"></span>
+                                    <span class="w-1.5 h-2.5 rounded-[1px] bg-slate-800"></span>
+                                    <span class="w-1.5 h-2.5 rounded-[1px] bg-slate-800"></span>
+                                </span>
+                                <span class="w-2.5 h-3.5 border-l border-slate-300 flex flex-col items-center justify-center pl-0.5">
+                                    <span class="w-1.5 h-0.5 bg-blue-600"></span>
+                                    <span class="w-1.5 h-0.5 bg-red-500 mt-0.5"></span>
+                                </span>
+                            </div>
+                            <span class="mt-1.5 text-[9px] font-bold tracking-wider text-emerald-400 uppercase">Камера OK</span>
+                        </div>
+
+                        <div class="flex-1 space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Шаг 02</span>
+                                <span class="text-xs text-slate-400">•</span>
+                                <span class="text-xs font-medium text-slate-500">Для камер и контролёров</span>
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-900">Читаемые государственные номерные знаки</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Номера спереди и сзади должны быть чистыми и полностью открытыми, чтобы дорожные камеры и пешие контролёры мгновенно считывали автомобиль из реестра.
+                            </p>
+                        </div>
+
+                        <!-- Индикатор-переключатель -->
+                        <div class="shrink-0 flex items-center gap-2.5 self-end sm:self-center">
+                            <span class="cond-label text-xs font-bold text-emerald-700">Готово</span>
+                            <span class="cond-check w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-sm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            </span>
+                        </div>
+                    </button>
+
+                    <!-- КНОПКА 3: Выделенные спецместа со знаком и разметкой -->
+                    <button type="button" data-cond="spot" aria-pressed="true"
+                        class="cond-btn reveal w-full text-left rounded-3xl p-5 sm:p-6 border-2 border-emerald-500 bg-emerald-50/40 shadow-sm hover:shadow-md flex flex-col sm:flex-row sm:items-center gap-5">
+                        <!-- Графическая SVG-иконка дорожного знака парковки 6.4 + табличка 8.17 -->
+                        <div class="shrink-0 w-16 h-16 rounded-2xl bg-sky-600 text-white shadow-sm flex flex-col items-center justify-center overflow-hidden border-2 border-sky-700">
+                            <span class="text-2xl font-extrabold leading-none tracking-tight">P</span>
+                            <div class="mt-1 w-11 h-4 rounded-sm bg-white text-slate-900 flex items-center justify-center">
+                                <span class="text-[9px] font-extrabold tracking-tight">8.17</span>
+                            </div>
+                        </div>
+
+                        <div class="flex-1 space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Шаг 03</span>
+                                <span class="text-xs text-slate-400">•</span>
+                                <span class="text-xs font-medium text-slate-500">Знак 6.4 + 8.17 / разметка 1.24.3</span>
+                            </div>
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-900">Только выделенные спецместа</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Бесплатная стоянка действует строго на обозначенных местах со знаком, табличкой 8.17 и/или разметкой на асфальте. На обычных платных местах парковка оплачивается по стандартному тарифу.
+                            </p>
+                        </div>
+
+                        <!-- Индикатор-переключатель -->
+                        <div class="shrink-0 flex items-center gap-2.5 self-end sm:self-center">
+                            <span class="cond-label text-xs font-bold text-emerald-700">Готово</span>
+                            <span class="cond-check w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-sm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            </span>
+                        </div>
+                    </button>
+
+                </div>
+
+                <!-- Статус-бар по трём кнопкам -->
+                <div id="condStatusBanner" class="reveal rounded-2xl bg-emerald-600 text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <span id="condStatusIcon" class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </span>
+                        <div>
+                            <div id="condStatusTitle" class="text-sm sm:text-base font-bold">Все 3 условия выполнены — можно вставать за минуту</div>
+                            <div id="condStatusSub" class="text-xs text-emerald-100">Автомобиль в реестре, знак под стеклом, номера читаемы, место со знаком 8.17</div>
+                        </div>
+                    </div>
+                    <span id="condCounter" class="self-start sm:self-center px-3 py-1 rounded-lg bg-white/20 text-xs font-bold tabular-nums shrink-0">3 из 3</span>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 3. КРУПНЫЙ БАННЕР: НЕ МЕНЕЕ 10% МЕСТ ЗАРЕЗЕРВИРОВАНО                -->
+        <!-- =================================================================== -->
+        <section id="quota" class="py-14 sm:py-20">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6">
+                <div class="reveal rounded-3xl bg-slate-900 text-white p-8 sm:p-12 lg:p-14 relative overflow-hidden shadow-xl">
+                    <!-- Мягкий градиентный акцент -->
+                    <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-emerald-500/20 blur-3xl"></div>
+                    <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-sky-500/15 blur-3xl"></div>
+
+                    <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-5 space-y-3">
+                            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-xs font-semibold text-emerald-300">
+                                Федеральная норма · ст. 15 ФЗ № 181-ФЗ
+                            </span>
+                            <div class="text-6xl sm:text-7xl font-extrabold tracking-tight text-white tabular-nums leading-none">
+                                ≥ 10%
+                            </div>
+                            <p class="text-sm font-medium text-emerald-300">
+                                но не менее 1 места на каждой стоянке
+                            </p>
+                        </div>
+
+                        <div class="lg:col-span-7 space-y-4">
+                            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+                                Не менее 10% мест на каждой парковке зарезервировано специально под вас
+                            </h2>
+                            <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                                Даже на самых плотных улицах в центре и у крупных торговых центров обязательная квота гарантирует свободные места прямо у входа. Вам не нужно искать обходные дворы — парковка уже ждёт вас.
+                            </p>
+
+                            <!-- Визуальные теги с иконками -->
+                            <div class="pt-2 flex flex-wrap gap-2.5">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/10 text-xs font-medium text-slate-200">
+                                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    Вся уличная сеть Москвы
+                                </span>
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/10 text-xs font-medium text-slate-200">
+                                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    Ближайшие ряды ко входам
+                                </span>
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/10 text-xs font-medium text-slate-200">
+                                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    Бесплатно 24/7
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 4. ГДЕ ДЕЙСТВУЕТ: 6 BENTO-КАРТОЧЕК С ГРАФИЧЕСКИМИ ИКОНКАМИ          -->
+        <!-- =================================================================== -->
+        <section id="where" class="py-14 sm:py-20 bg-white border-y border-slate-200/80">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 space-y-10">
+
+                <div class="reveal text-center max-w-2xl mx-auto space-y-3">
+                    <span class="inline-block px-3 py-1 rounded-full bg-sky-50 text-sky-700 text-xs font-bold uppercase tracking-wider">География по городу</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+                        Где действует бесплатная парковка
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-600">
+                        Норма работает на всех парковках общего пользования — от центральных улиц до аэропортов и торговых центров.
+                    </p>
+                </div>
+
+                <!-- 6 Bento-карточек с яркими графическими SVG-иконками -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
+                    <!-- 1. Городские улицы -->
+                    <div class="reveal rounded-3xl bg-slate-50 border border-slate-200/80 p-6 space-y-4 hover:bg-white hover:shadow-md hover:border-emerald-200 transition-all">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+                            </svg>
+                        </div>
+                        <div class="space-y-1.5">
+                            <h3 class="text-lg font-bold text-slate-900">Городские улицы</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Все муниципальные уличные парковки Москвы: центр, бульвары, набережные и магистрали.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 2. ТЦ и магазины -->
+                    <div class="reveal rounded-3xl bg-slate-50 border border-slate-200/80 p-6 space-y-4 hover:bg-white hover:shadow-md hover:border-amber-200 transition-all">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                            </svg>
+                        </div>
+                        <div class="space-y-1.5">
+                            <h3 class="text-lg font-bold text-slate-900">ТЦ и магазины</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Наземные и подземные паркинги торговых центров — ближайшие места к главным входам и лифтам.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 3. Аэропорты и вокзалы -->
+                    <div class="reveal rounded-3xl bg-slate-50 border border-slate-200/80 p-6 space-y-4 hover:bg-white hover:shadow-md hover:border-sky-200 transition-all">
+                        <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                            </svg>
+                        </div>
+                        <div class="space-y-1.5">
+                            <h3 class="text-lg font-bold text-slate-900">Аэропорты и вокзалы</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Выделенные места на первой линии у терминалов аэропортов и железнодорожных вокзалов.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 4. Госучреждения и клиники -->
+                    <div class="reveal rounded-3xl bg-slate-50 border border-slate-200/80 p-6 space-y-4 hover:bg-white hover:shadow-md hover:border-rose-200 transition-all">
+                        <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                            </svg>
+                        </div>
+                        <div class="space-y-1.5">
+                            <h3 class="text-lg font-bold text-slate-900">Госучреждения и клиники</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Поликлиники, больницы, центры «Мои документы», школы, вузы и административные здания.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 5. Культура, спорт и парки -->
+                    <div class="reveal rounded-3xl bg-slate-50 border border-slate-200/80 p-6 space-y-4 hover:bg-white hover:shadow-md hover:border-violet-200 transition-all">
+                        <div class="w-12 h-12 rounded-2xl bg-violet-100 text-violet-700 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path>
+                            </svg>
+                        </div>
+                        <div class="space-y-1.5">
+                            <h3 class="text-lg font-bold text-slate-900">Культура, спорт и парки</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Театры, музеи, концертные залы, стадионы, фитнес-центры и входы в парки.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 6. Общественные паркинги -->
+                    <div class="reveal rounded-3xl bg-slate-50 border border-slate-200/80 p-6 space-y-4 hover:bg-white hover:shadow-md hover:border-teal-200 transition-all">
+                        <div class="w-12 h-12 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"></path>
+                            </svg>
+                        </div>
+                        <div class="space-y-1.5">
+                            <h3 class="text-lg font-bold text-slate-900">Общественные паркинги</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Стоянки общего пользования у деловых кварталов, жилых комплексов и городских площадок.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 5. САМЫЕ ЗАГРУЖЕННЫЕ УЛИЦЫ МОСКВЫ (ДИНАМИЧЕСКИЙ И ФИКС)             -->
+        <!-- =================================================================== -->
+        <section id="streets" class="py-14 sm:py-20">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 space-y-10">
+
+                <div class="reveal text-center max-w-2xl mx-auto space-y-3">
+                    <span class="inline-block px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-bold uppercase tracking-wider">Загруженность 80–95%</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+                        Самые загруженные улицы Москвы
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-600">
+                        В самых плотных точках центра действуют динамический тариф и повышенный фикс — но выделенные места остаются бесплатными и доступными.
+                    </p>
+                </div>
+
+                <!-- Две наглядные карточки тарифных режимов -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                    <!-- Динамический тариф -->
+                    <div class="reveal rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-8 shadow-sm flex flex-col justify-between gap-6">
+                        <div class="space-y-5">
+                            <div class="flex items-start justify-between gap-4">
+                                <div class="flex items-center gap-3.5">
+                                    <span class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                        </svg>
+                                    </span>
+                                    <div>
+                                        <span class="text-xs font-bold uppercase tracking-wider text-rose-600">299 участков · Пик</span>
+                                        <h3 class="text-xl font-extrabold text-slate-900">Динамический тариф</h3>
+                                    </div>
+                                </div>
+                                <span class="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-sm font-extrabold text-rose-700 tabular-nums shrink-0">
+                                    до 950 ₽/ч
+                                </span>
+                            </div>
+
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Цена меняется в реальном времени от загруженности улицы. На этих участках обычную парковку почти невозможно найти днём.
+                            </p>
+
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-800">ул. Ильинка</span>
+                                <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-800">Новая площадь</span>
+                                <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-800">пл. Тверская Застава</span>
+                                <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-800">Арбатская площадь</span>
+                                <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-800">Большая Ордынка</span>
+                                <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-800">Пятницкая ул.</span>
+                                <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-800">Болотная наб.</span>
+                                <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-800">Никитский пер.</span>
+                                <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-800">Рождественский б-р</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100 space-y-2">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-slate-500">Заполняемость обычных мест</span>
+                                <span class="text-rose-600 tabular-nums">85–95%</span>
+                            </div>
+                            <div class="h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                                <div class="h-full w-[92%] rounded-full bg-gradient-to-r from-amber-500 to-rose-500"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Повышенный фиксированный тариф -->
+                    <div class="reveal rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-8 shadow-sm flex flex-col justify-between gap-6">
+                        <div class="space-y-5">
+                            <div class="flex items-start justify-between gap-4">
+                                <div class="flex items-center gap-3.5">
+                                    <span class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                    </span>
+                                    <div>
+                                        <span class="text-xs font-bold uppercase tracking-wider text-amber-700">08:00–21:00 · Центр</span>
+                                        <h3 class="text-xl font-extrabold text-slate-900">Повышенный фикс</h3>
+                                    </div>
+                                </div>
+                                <span class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-sm font-extrabold text-amber-800 tabular-nums shrink-0">
+                                    400–650 ₽/ч
+                                </span>
+                            </div>
+
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Загруженные центральные магистрали, деловые кварталы и привокзальные узлы с постоянным плотным потоком автомобилей.
+                            </p>
+
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-800">ул. Тверская</span>
+                                <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-800">Б. Дорогомиловская</span>
+                                <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-800">Крымская наб.</span>
+                                <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-800">ул. Льва Толстого</span>
+                                <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-800">Богоявленский пер.</span>
+                                <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-800">ул. Зацепа</span>
+                                <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-800">ул. Фадеева</span>
+                                <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-800">ул. Плющиха</span>
+                                <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-semibold text-slate-800">Люсиновская ул.</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100 space-y-2">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-slate-500">Заполняемость обычных мест</span>
+                                <span class="text-amber-700 tabular-nums">80–90%</span>
+                            </div>
+                            <div class="h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                                <div class="h-full w-[85%] rounded-full bg-amber-500"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 6. МОБИЛЬНОСТЬ ПО СЦЕНАРИЯМ: ОДИН ВЗГЛЯД НА ПРЕИМУЩЕСТВО            -->
+        <!-- =================================================================== -->
+        <section id="mobility" class="py-14 sm:py-20 bg-white border-t border-slate-200/80">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 space-y-8">
+
+                <div class="reveal flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                    <div class="space-y-2 max-w-xl">
+                        <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold uppercase tracking-wider">Экономия времени</span>
+                        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
+                            Свобода передвижения в любой ситуации
+                        </h2>
+                    </div>
+
+                    <!-- Переключатель 4 городских сценариев -->
+                    <div class="flex flex-wrap gap-2" role="tablist" aria-label="Сценарии">
+                        <button type="button" data-scene="rush" class="scene-tab px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition-colors">Центр в час пик</button>
+                        <button type="button" data-scene="meeting" class="scene-tab px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">Деловая встреча</button>
+                        <button type="button" data-scene="terminal" class="scene-tab px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">Вокзал / Аэропорт</button>
+                        <button type="button" data-scene="weekend" class="scene-tab px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">ТЦ в выходные</button>
+                    </div>
+                </div>
+
+                <!-- Карточка сравнения по выбранному сценарию -->
+                <div class="reveal rounded-3xl bg-slate-50 border border-slate-200 p-6 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-5">
+
+                    <div class="rounded-2xl bg-white border border-slate-200/80 p-5 space-y-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Время парковки</div>
+                        <div class="flex items-baseline gap-2">
+                            <span class="text-2xl font-extrabold text-emerald-600 tabular-nums">1 мин</span>
+                            <span id="sceneOldTime" class="text-sm font-medium text-slate-400 line-through tabular-nums">18–25 мин</span>
+                        </div>
+                        <p id="sceneTimeNote" class="text-xs text-slate-600 leading-relaxed">
+                            Без кругов по переулкам и ожидания освободившегося кармана.
+                        </p>
+                    </div>
+
+                    <div class="rounded-2xl bg-white border border-slate-200/80 p-5 space-y-3">
+                        <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Дистанция до входа</div>
+                        <div id="sceneDistance" class="text-2xl font-extrabold text-slate-900">15 метров</div>
+                        <p id="sceneDistNote" class="text-xs text-slate-600 leading-relaxed">
+                            Спецместа расположены максимально близко к главному входу.
+                        </p>
+                    </div>
+
+                    <div class="rounded-2xl bg-white border border-slate-200/80 p-5 space-y-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Стоимость на спецместе</div>
+                        <div class="flex items-baseline gap-2">
+                            <span class="text-2xl font-extrabold text-emerald-600 tabular-nums">0 ₽</span>
+                            <span id="sceneOldPrice" class="text-sm font-medium text-slate-400 line-through tabular-nums">до 950 ₽/ч</span>
+                        </div>
+                        <p id="scenePriceNote" class="text-xs text-slate-600 leading-relaxed">
+                            Не нужно запускать парковочную сессию и следить за таймером.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- ПОДВАЛ                                                              -->
+    <!-- =================================================================== -->
+    <footer class="bg-slateui-50 border-t border-slate-200 py-8">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <span class="font-medium">Парковка за минуту на территории Москвы · Общественные стоянки</span>
+            <a href="#top" class="px-4 py-2 rounded-xl bg-white border border-slate-200 font-semibold text-slate-700 hover:border-slate-300 hover:text-slate-900 transition-colors">
+                Наверх ↑
+            </a>
+        </div>
+    </footer>
+
+    <!-- =================================================================== -->
+    <!-- КЛИЕНТСКАЯ ЛОГИКА                                                   -->
+    <!-- =================================================================== -->
+    <script>
+        /**
+         * Данные для Hero-переключателя скорости парковки.
+         */
+        const HERO_PRESETS = {
+            center: {
+                oldTime: '18–25 мин',
+                oldBar: '90%',
+                oldDesc: 'Поиск свободного места в соседних переулках',
+                oldWalk: '~300 м пешком',
+                newTime: '1 мин',
+                newDesc: 'Сразу заезжаете на свободное место у входа',
+                newWalk: '15 м до двери'
+            },
+            mall: {
+                oldTime: '15–20 мин',
+                oldBar: '78%',
+                oldDesc: 'Подъём на верхние уровни и поиск просвета',
+                oldWalk: '3–4 мин до лифта',
+                newTime: '1 мин',
+                newDesc: 'Широкие места на 1-м уровне прямо у дверей',
+                newWalk: '20 м до лифта'
+            },
+            airport: {
+                oldTime: '12–18 мин',
+                oldBar: '72%',
+                oldDesc: 'Дальние ряды и плотная очередь на заезде',
+                oldWalk: '250 м с багажом',
+                newTime: '1 мин',
+                newDesc: 'Выделенная первая линия прямо у терминала',
+                newWalk: 'У входа в зал'
+            }
+        };
+
+        /**
+         * Данные для 4 сценариев мобильности.
+         */
+        const MOBILITY_SCENES = {
+            rush: {
+                oldTime: '18–25 мин',
+                timeNote: 'Без кругов по переулкам и ожидания освободившегося кармана.',
+                distance: '15 метров',
+                distNote: 'Спецместа расположены максимально близко к главному входу.',
+                oldPrice: 'до 950 ₽/ч',
+                priceNote: 'Не нужно запускать парковочную сессию и следить за таймером.'
+            },
+            meeting: {
+                oldTime: '15–20 мин',
+                timeNote: 'Приезжаете ровно к началу встречи — не нужно закладывать запас на поиск.',
+                distance: 'У входа в БЦ',
+                distNote: 'Комфортная высадка и быстрый путь сразу в лобби здания.',
+                oldPrice: '400–650 ₽/ч',
+                priceNote: 'Спокойно ведёте переговоры без риска просрочить оплату.'
+            },
+            terminal: {
+                oldTime: '12–18 мин',
+                timeNote: 'Успеваете к посадке или встрече рейса без спешки и суеты.',
+                distance: '1-я линия',
+                distNote: 'Минимальное расстояние с чемоданами до входа в терминал.',
+                oldPrice: 'Тариф зоны',
+                priceNote: 'Выделенные места на общественных стоянках терминалов.'
+            },
+            weekend: {
+                oldTime: '20–30 мин',
+                timeNote: 'Даже в субботний пик у крупных ТЦ свободные спецместа остаются.',
+                distance: 'У лифта ТЦ',
+                distNote: 'Ближайшие широкие ряды — удобно выгружать покупки.',
+                oldPrice: 'Тариф ТЦ',
+                priceNote: 'Свободно планируете время шопинга и отдыха с семьёй.'
+            }
+        };
+
+        /**
+         * Состояние 3 интерактивных кнопок обязательных условий.
+         */
+        const conditionState = {
+            sign: true,
+            plate: true,
+            spot: true
+        };
+
+        /**
+         * Обновляет визуальный вид одной кнопки условия и общий статус-бар.
+         */
+        function renderConditions() {
+            let activeCount = 0;
+
+            document.querySelectorAll('.cond-btn').forEach(btn => {
+                const key = btn.getAttribute('data-cond');
+                const isActive = Boolean(conditionState[key]);
+                if (isActive) activeCount += 1;
+
+                btn.setAttribute('aria-pressed', String(isActive));
+
+                const label = btn.querySelector('.cond-label');
+                const check = btn.querySelector('.cond-check');
+
+                if (isActive) {
+                    btn.classList.remove('border-slate-200', 'bg-slate-50/70');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50/40');
+                    if (label) {
+                        label.textContent = 'Готово';
+                        label.className = 'cond-label text-xs font-bold text-emerald-700';
+                    }
+                    if (check) {
+                        check.className = 'cond-check w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-sm';
+                        check.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>';
+                    }
+                } else {
+                    btn.classList.remove('border-emerald-500', 'bg-emerald-50/40');
+                    btn.classList.add('border-slate-200', 'bg-slate-50/70');
+                    if (label) {
+                        label.textContent = 'Отметить';
+                        label.className = 'cond-label text-xs font-semibold text-slate-400';
+                    }
+                    if (check) {
+                        check.className = 'cond-check w-8 h-8 rounded-full bg-white border-2 border-slate-300 text-slate-300 flex items-center justify-center';
+                        check.innerHTML = '';
+                    }
+                }
+            });
+
+            // Обновление статус-бара
+            const banner = document.getElementById('condStatusBanner');
+            const title = document.getElementById('condStatusTitle');
+            const sub = document.getElementById('condStatusSub');
+            const counter = document.getElementById('condCounter');
+            const icon = document.getElementById('condStatusIcon');
+
+            if (counter) counter.textContent = `${activeCount} из 3`;
+
+            if (activeCount === 3) {
+                banner.className = 'reveal is-visible rounded-2xl bg-emerald-600 text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm transition-colors';
+                title.textContent = 'Все 3 условия выполнены — можно вставать за минуту';
+                sub.textContent = 'Автомобиль в реестре, знак под стеклом, номера читаемы, место со знаком 8.17';
+                sub.className = 'text-xs text-emerald-100';
+                icon.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>';
+            } else {
+                banner.className = 'reveal is-visible rounded-2xl bg-slate-900 text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm transition-colors';
+                title.textContent = 'Проверьте оставшиеся пункты перед парковкой';
+                sub.textContent = 'Для бесплатной стоянки на спецместе важно соблюдать все 3 условия одновременно';
+                sub.className = 'text-xs text-slate-300';
+                icon.innerHTML = '<svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M12 3a9 9 0 100 18 9 9 0 000-18z"></path></svg>';
+            }
+        }
+
+        /**
+         * Переключает точку города в Hero-карточке.
+         */
+        function setHeroPreset(key) {
+            const p = HERO_PRESETS[key];
+            if (!p) return;
+
+            document.getElementById('heroOldTime').textContent = p.oldTime;
+            document.getElementById('heroOldBar').style.width = p.oldBar;
+            document.getElementById('heroOldDesc').textContent = p.oldDesc;
+            document.getElementById('heroOldWalk').textContent = p.oldWalk;
+            document.getElementById('heroNewTime').textContent = p.newTime;
+            document.getElementById('heroNewDesc').textContent = p.newDesc;
+            document.getElementById('heroNewWalk').textContent = p.newWalk;
+
+            document.querySelectorAll('.hero-tab').forEach(btn => {
+                const active = btn.getAttribute('data-hero') === key;
+                btn.className = active
+                    ? 'hero-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white transition-colors'
+                    : 'hero-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors';
+            });
+        }
+
+        /**
+         * Переключает сценарий мобильности в нижнем блоке.
+         */
+        function setMobilityScene(key) {
+            const s = MOBILITY_SCENES[key];
+            if (!s) return;
+
+            document.getElementById('sceneOldTime').textContent = s.oldTime;
+            document.getElementById('sceneTimeNote').textContent = s.timeNote;
+            document.getElementById('sceneDistance').textContent = s.distance;
+            document.getElementById('sceneDistNote').textContent = s.distNote;
+            document.getElementById('sceneOldPrice').textContent = s.oldPrice;
+            document.getElementById('scenePriceNote').textContent = s.priceNote;
+
+            document.querySelectorAll('.scene-tab').forEach(btn => {
+                const active = btn.getAttribute('data-scene') === key;
+                btn.className = active
+                    ? 'scene-tab px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition-colors'
+                    : 'scene-tab px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors';
+            });
+        }
+
+        /**
+         * Обновление полосы прокрутки.
+         */
+        function updateScrollProgress() {
+            const bar = document.getElementById('scrollProgress');
+            if (!bar) return;
+            const total = document.documentElement.scrollHeight - window.innerHeight;
+            const pct = total > 0 ? Math.min(100, (window.scrollY / total) * 100) : 0;
+            bar.style.width = `${pct}%`;
+        }
+
+        /**
+         * Плавное появление секций при скролле.
+         */
+        function initReveal() {
+            const items = document.querySelectorAll('.reveal');
+            if (!('IntersectionObserver' in window)) {
+                items.forEach(el => el.classList.add('is-visible'));
+                return;
+            }
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            items.forEach(el => observer.observe(el));
+        }
+
+        /**
+         * Инициализация всех обработчиков событий.
+         */
+        function initApp() {
+            try {
+                // 3 интерактивные кнопки условий
+                document.querySelectorAll('.cond-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const key = btn.getAttribute('data-cond');
+                        conditionState[key] = !conditionState[key];
+                        renderConditions();
+                    });
+                });
+                renderConditions();
+
+                // Переключатели Hero
+                document.querySelectorAll('.hero-tab').forEach(btn => {
+                    btn.addEventListener('click', () => setHeroPreset(btn.getAttribute('data-hero')));
+                });
+                setHeroPreset('center');
+
+                // Переключатели сценариев мобильности
+                document.querySelectorAll('.scene-tab').forEach(btn => {
+                    btn.addEventListener('click', () => setMobilityScene(btn.getAttribute('data-scene')));
+                });
+                setMobilityScene('rush');
+
+                // Мобильное меню
+                const menuBtn = document.getElementById('mobileMenuBtn');
+                const menu = document.getElementById('mobileMenu');
+                if (menuBtn && menu) {
+                    menuBtn.addEventListener('click', () => menu.classList.toggle('hidden'));
+                    document.querySelectorAll('.mobile-link').forEach(link => {
+                        link.addEventListener('click', () => menu.classList.add('hidden'));
+                    });
+                }
+
+                // Скролл и плавное появление
+                window.addEventListener('scroll', updateScrollProgress, { passive: true });
+                updateScrollProgress();
+                initReveal();
+            } catch (err) {
+                console.error('Ошибка инициализации интерфейса:', err);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>

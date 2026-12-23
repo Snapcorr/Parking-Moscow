@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Парковка за минуту на территории Москвы</title>
+
+    <!-- Чистый современный гротеск без засечек + моноширинный для цифр и индексов -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        /* Спокойный читаемый графит (не чёрный и не белый) */
+                        graphite: {
+                            950: '#181B20',
+                            900: '#1F232A',
+                            850: '#252A33',
+                            800: '#2C323D',
+                            700: '#39404E',
+                            600: '#4B5465',
+                        },
+                        /* Терминальные приглушённые акценты */
+                        mint: {
+                            DEFAULT: '#56B88D',
+                            light: '#7DD3AC',
+                            soft: 'rgba(86, 184, 141, 0.13)',
+                            line: 'rgba(86, 184, 141, 0.32)',
+                        },
+                        terracotta: {
+                            DEFAULT: '#D47259',
+                            light: '#E6937E',
+                            soft: 'rgba(212, 114, 89, 0.14)',
+                            line: 'rgba(212, 114, 89, 0.34)',
+                        },
+                        amberterm: {
+                            DEFAULT: '#DF9A57',
+                            light: '#ECB47D',
+                            soft: 'rgba(223, 154, 87, 0.14)',
+                            line: 'rgba(223, 154, 87, 0.34)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Стабильная ширина цифр без прыжков текста при переключении */
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+
+        /* Мягкое появление секций при скролле вниз */
+        .reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Плавная анимация полос сравнения */
+        .bar-fill {
+            transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+    </style>
+</head>
+<body class="bg-graphite-950 text-[#F1F3F5] font-sans antialiased selection:bg-mint/30 selection:text-white overflow-x-hidden">
+
+    <!-- Тонкий индикатор прокрутки -->
+    <div class="fixed top-0 left-0 right-0 z-50 h-[2px] bg-graphite-800">
+        <div id="scrollProgress" class="h-full w-0 bg-gradient-to-r from-mint via-amberterm to-terracotta transition-[width] duration-75"></div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- ВЕРХНЯЯ НАВИГАЦИЯ                                                   -->
+    <!-- =================================================================== -->
+    <header class="sticky top-0 z-40 bg-graphite-950/90 backdrop-blur-md border-b border-graphite-700/70">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <a href="#top" class="flex items-center gap-3 focus:outline-none">
+                    <span class="w-8 h-8 rounded-lg bg-mint-soft border border-mint-line text-mint-light font-mono text-xs font-semibold flex items-center justify-center">
+                        1м
+                    </span>
+                    <span class="text-sm font-semibold tracking-tight text-white">Москва · Парковка за минуту</span>
+                </a>
+
+                <nav class="hidden md:flex items-center gap-7" aria-label="Навигация">
+                    <a href="#steps" class="text-sm text-[#B3BAC6] hover:text-white transition-colors">Раз, два, три</a>
+                    <a href="#standard" class="text-sm text-[#B3BAC6] hover:text-white transition-colors">10% мест</a>
+                    <a href="#locations" class="text-sm text-[#B3BAC6] hover:text-white transition-colors">Где действует</a>
+                    <a href="#streets" class="text-sm text-[#B3BAC6] hover:text-white transition-colors">Загруженные улицы</a>
+                    <a href="#compare" class="px-3.5 py-1.5 rounded-lg bg-graphite-800 border border-graphite-700 text-sm font-medium text-white hover:border-mint-line hover:text-mint-light transition-colors">Сравнение</a>
+                </nav>
+
+                <button id="mobileMenuBtn" type="button" aria-label="Открыть меню" class="md:hidden p-2 rounded-lg text-[#C7CDD8] hover:bg-graphite-850 border border-graphite-700/70">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Мобильное меню -->
+        <div id="mobileMenu" class="hidden md:hidden border-t border-graphite-700/70 bg-graphite-900 px-4 py-3 space-y-1">
+            <a href="#steps" class="mobile-link block px-3 py-2.5 rounded-lg text-sm text-[#D6DCE5] hover:bg-graphite-800">Раз, два, три</a>
+            <a href="#standard" class="mobile-link block px-3 py-2.5 rounded-lg text-sm text-[#D6DCE5] hover:bg-graphite-800">10% мест</a>
+            <a href="#locations" class="mobile-link block px-3 py-2.5 rounded-lg text-sm text-[#D6DCE5] hover:bg-graphite-800">Где действует</a>
+            <a href="#streets" class="mobile-link block px-3 py-2.5 rounded-lg text-sm text-[#D6DCE5] hover:bg-graphite-800">Загруженные улицы</a>
+            <a href="#compare" class="mobile-link block px-3 py-2.5 rounded-lg text-sm font-medium text-mint-light hover:bg-graphite-800">Сравнение</a>
+        </div>
+    </header>
+
+    <main id="top">
+
+        <!-- =================================================================== -->
+        <!-- 1. HERO: ОСНОВНОЙ МОТИВ — ЭКОНОМИЯ ВРЕМЕНИ И ПАРКОВКА ЗА МИНУТУ     -->
+        <!-- =================================================================== -->
+        <section class="pt-12 pb-16 sm:pt-20 sm:pb-24">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+                    <!-- Левая колонка: Чистая типографика без засечек -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-mint-soft border border-mint-line text-xs font-mono text-mint-light">
+                            <span class="w-1.5 h-1.5 rounded-full bg-mint-light"></span>
+                            Экономия времени · Территория Москвы
+                        </div>
+
+                        <h1 class="text-4xl sm:text-5xl lg:text-[3.35rem] font-bold tracking-[-0.03em] text-white leading-[1.08]">
+                            Парковка за минуту<br>
+                            <span class="text-mint-light">на любой улице Москвы</span>
+                        </h1>
+
+                        <p class="text-base sm:text-lg text-[#B5BDC9] leading-relaxed max-w-xl">
+                            Главное преимущество — ваше время и мобильность. Вы не нарезаете круги по району в поисках свободного кармана, а сразу подъезжаете и встаёте рядом со входом.
+                        </p>
+
+                        <!-- Короткая строка преимуществ с типографическим акцентом -->
+                        <div class="pt-2 flex flex-wrap gap-x-8 gap-y-4 border-t border-graphite-700/70">
+                            <div class="pt-4">
+                                <div class="font-mono text-2xl font-semibold text-mint-light tabular-nums">1 мин</div>
+                                <div class="text-xs text-[#9DA6B4] mt-0.5">вместо 15–20 мин поиска</div>
+                            </div>
+                            <div class="pt-4">
+                                <div class="font-mono text-2xl font-semibold text-white tabular-nums">У входа</div>
+                                <div class="text-xs text-[#9DA6B4] mt-0.5">ближайшие ряды к цели</div>
+                            </div>
+                            <div class="pt-4">
+                                <div class="font-mono text-2xl font-semibold text-amberterm-light tabular-nums">0 ₽</div>
+                                <div class="text-xs text-[#9DA6B4] mt-0.5">на выделенных местах</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Правая колонка: Наглядная визуальная шкала экономии времени (без картинок) -->
+                    <div class="lg:col-span-5">
+                        <div class="rounded-2xl bg-graphite-900 border border-graphite-700/80 p-6 sm:p-7 space-y-6 shadow-xl">
+                            <div class="flex items-center justify-between gap-2 pb-4 border-b border-graphite-700/70">
+                                <span class="font-mono text-xs uppercase tracking-wider text-[#9DA6B4]">Один взгляд на время</span>
+                                <span class="px-2.5 py-1 rounded-md bg-graphite-800 font-mono text-[11px] text-[#C8D0DC]">Час пик · Москва</span>
+                            </div>
+
+                            <!-- Полоса 1: Обычная парковка -->
+                            <div class="space-y-2.5">
+                                <div class="flex items-baseline justify-between">
+                                    <span class="text-sm font-medium text-[#D5DCE6]">Обычная парковка</span>
+                                    <span class="font-mono text-lg font-semibold text-terracotta-light tabular-nums">15–20 мин</span>
+                                </div>
+                                <div class="h-3 rounded-full bg-graphite-800 overflow-hidden">
+                                    <div class="h-full w-[92%] rounded-full bg-gradient-to-r from-amberterm to-terracotta"></div>
+                                </div>
+                                <p class="text-xs text-[#9DA6B4]">Круги по соседним переулкам и ожидание, пока кто-то уедет</p>
+                            </div>
+
+                            <!-- Полоса 2: Выделенное место -->
+                            <div class="space-y-2.5 pt-2">
+                                <div class="flex items-baseline justify-between">
+                                    <span class="text-sm font-semibold text-white">Выделенное спецместо</span>
+                                    <span class="font-mono text-lg font-semibold text-mint-light tabular-nums">1 мин</span>
+                                </div>
+                                <div class="h-3 rounded-full bg-graphite-800 overflow-hidden">
+                                    <div class="h-full w-[9%] rounded-full bg-mint"></div>
+                                </div>
+                                <p class="text-xs text-mint-light/90">Приехали по адресу, встали у входа и сразу пошли по делам</p>
+                            </div>
+
+                            <div class="pt-4 border-t border-graphite-700/70 flex items-center justify-between text-xs font-mono text-[#9DA6B4]">
+                                <span>Предсказуемый график поездок</span>
+                                <a href="#steps" class="text-white hover:text-mint-light transition-colors">Как это работает ↓</a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 2. ВСЁ ПРОСТО, КАК РАЗ, ДВА, ТРИ (РОВНО 3 БЛОКА)                    -->
+        <!-- =================================================================== -->
+        <section id="steps" class="py-16 sm:py-24 border-t border-graphite-700/60 bg-graphite-900/50">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+
+                <div class="reveal max-w-2xl space-y-3">
+                    <span class="font-mono text-xs uppercase tracking-widest text-mint-light">Три простых условия</span>
+                    <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
+                        Всё просто, как раз, два, три
+                    </h2>
+                    <p class="text-sm sm:text-base text-[#B0B8C5] leading-relaxed">
+                        Никаких сложных действий при каждой остановке — достаточно трёх базовых вещей.
+                    </p>
+                </div>
+
+                <!-- Вертикальный структурный ритм из 3 блоков (без одинаковых школьных квадратов и без картинок) -->
+                <div class="space-y-4">
+
+                    <!-- ШАГ 01 -->
+                    <div class="reveal rounded-2xl bg-graphite-850 border border-graphite-700/80 p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-5 items-center hover:border-mint-line transition-colors">
+                        <div class="md:col-span-2 flex items-center gap-4">
+                            <span class="font-mono text-3xl sm:text-4xl font-semibold text-mint-light tabular-nums">01</span>
+                            <span class="hidden md:block h-px flex-1 bg-graphite-700"></span>
+                        </div>
+                        <div class="md:col-span-6 space-y-1.5">
+                            <h3 class="text-lg sm:text-xl font-semibold text-white">Автомобиль внесён в реестр</h3>
+                            <p class="text-sm sm:text-base text-[#B5BDC9] leading-relaxed">
+                                Машина уже числится в базе — право на стоянку на выделенных местах действует автоматически, без запуска сессий и лишних подтверждений.
+                            </p>
+                        </div>
+                        <div class="md:col-span-4 md:text-right">
+                            <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-mint-soft border border-mint-line font-mono text-xs text-mint-light">
+                                <span class="w-1.5 h-1.5 rounded-full bg-mint-light"></span>
+                                Активно в базе
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- ШАГ 02 -->
+                    <div class="reveal rounded-2xl bg-graphite-850 border border-graphite-700/80 p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-5 items-center hover:border-amberterm-line transition-colors">
+                        <div class="md:col-span-2 flex items-center gap-4">
+                            <span class="font-mono text-3xl sm:text-4xl font-semibold text-amberterm-light tabular-nums">02</span>
+                            <span class="hidden md:block h-px flex-1 bg-graphite-700"></span>
+                        </div>
+                        <div class="md:col-span-6 space-y-1.5">
+                            <h3 class="text-lg sm:text-xl font-semibold text-white">Читаемый государственный номерной знак</h3>
+                            <p class="text-sm sm:text-base text-[#B5BDC9] leading-relaxed">
+                                Чистые и открытые номера спереди и сзади — чтобы уличные камеры и пешие контролёры сразу распознавали автомобиль.
+                            </p>
+                        </div>
+                        <div class="md:col-span-4 md:text-right">
+                            <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amberterm-soft border border-amberterm-line font-mono text-xs text-amberterm-light">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amberterm-light"></span>
+                                Для камер и контролёров
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- ШАГ 03 (спокойный минимальный акцент, как запрошено) -->
+                    <div class="reveal rounded-2xl bg-graphite-850 border border-graphite-700/80 p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-5 items-center hover:border-graphite-600 transition-colors">
+                        <div class="md:col-span-2 flex items-center gap-4">
+                            <span class="font-mono text-3xl sm:text-4xl font-semibold text-[#9DA6B4] tabular-nums">03</span>
+                            <span class="hidden md:block h-px flex-1 bg-graphite-700"></span>
+                        </div>
+                        <div class="md:col-span-6 space-y-1.5">
+                            <h3 class="text-lg sm:text-xl font-semibold text-white">Жёлтый значок под стеклом</h3>
+                            <p class="text-sm sm:text-base text-[#B5BDC9] leading-relaxed">
+                                Стандартный жёлтый знак просто лежит под лобовым или задним стеклом, на виду и не мешая обзору. И встаёте на выделенное спецместо.
+                            </p>
+                        </div>
+                        <div class="md:col-span-4 md:text-right">
+                            <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-graphite-800 border border-graphite-700 font-mono text-xs text-[#C7CDD8]">
+                                <span class="w-2.5 h-2.5 rounded-[3px] bg-amberterm/80"></span>
+                                Под стеклом спереди / сзади
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 3. КРУПНЫЙ БАННЕР: НЕ МЕНЕЕ 10% МЕСТ НА КАЖДОЙ СТОЯНКЕ              -->
+        <!-- =================================================================== -->
+        <section id="standard" class="py-16 sm:py-24 border-t border-graphite-700/60">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="reveal rounded-3xl bg-gradient-to-br from-graphite-850 via-graphite-900 to-graphite-850 border border-mint-line p-8 sm:p-12 lg:p-14 relative overflow-hidden">
+                    <!-- Мягкое рассеянное свечение без лишней графики -->
+                    <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-mint/10 blur-3xl"></div>
+
+                    <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                        <div class="lg:col-span-4 space-y-2 lg:border-r lg:border-graphite-700/80 lg:pr-8">
+                            <span class="font-mono text-xs uppercase tracking-widest text-mint-light">Обязательная норма</span>
+                            <div class="font-mono text-6xl sm:text-7xl font-bold text-white tracking-tight tabular-nums leading-none">
+                                ≥ 10%
+                            </div>
+                            <div class="text-xs font-mono text-[#9DA6B4]">минимум 1 место на любой стоянке</div>
+                        </div>
+
+                        <div class="lg:col-span-8 space-y-4">
+                            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-white leading-tight tracking-tight">
+                                Не менее 10% мест на каждой стоянке обязаны быть выделены отдельно
+                            </h2>
+                            <p class="text-sm sm:text-base text-[#B9C1CD] leading-relaxed max-w-2xl">
+                                Это закреплённый федеральный стандарт (ст. 15 ФЗ № 181-ФЗ), который действует на всех парковках общего пользования. Поэтому свободные места на улицах и у входов есть даже тогда, когда обычная стоянка полностью забита.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 4. ГДЕ ДЕЙСТВУЕТ В МОСКВЕ (КРУПНАЯ BENTO-СЕТКА БЕЗ КАРТИНОК)        -->
+        <!-- =================================================================== -->
+        <section id="locations" class="py-16 sm:py-24 border-t border-graphite-700/60 bg-graphite-900/50">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+
+                <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div class="space-y-3 max-w-2xl">
+                        <span class="font-mono text-xs uppercase tracking-widest text-amberterm-light">География по городу</span>
+                        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
+                            Где можно парковаться
+                        </h2>
+                    </div>
+                    <p class="text-sm sm:text-base text-[#A8B0BE] max-w-md">
+                        От центральных улиц и торговых центров до аэропортов, вокзалов и городских учреждений.
+                    </p>
+                </div>
+
+                <!-- Асимметричная Bento-композиция с чистым разделением текста -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+
+                    <!-- 1. Городские улицы (широкая карточка) -->
+                    <div class="reveal md:col-span-7 rounded-2xl bg-graphite-850 border border-graphite-700/80 p-6 sm:p-8 flex flex-col justify-between gap-6 hover:border-mint-line transition-colors">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-xs text-mint-light uppercase tracking-wider">01 · Уличная сеть</span>
+                            <svg class="w-5 h-5 text-mint-light" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+                            </svg>
+                        </div>
+                        <div class="space-y-2">
+                            <h3 class="text-xl sm:text-2xl font-bold text-white">Городские улицы</h3>
+                            <p class="text-sm sm:text-base text-[#B5BDC9] leading-relaxed">
+                                Вся уличная парковка Москвы: центр, бульвары, набережные, Садовое кольцо и городские магистрали.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 2. Торговые центры и магазины -->
+                    <div class="reveal md:col-span-5 rounded-2xl bg-graphite-850 border border-graphite-700/80 p-6 sm:p-8 flex flex-col justify-between gap-6 hover:border-amberterm-line transition-colors">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-xs text-amberterm-light uppercase tracking-wider">02 · Ритейл</span>
+                            <svg class="w-5 h-5 text-amberterm-light" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                            </svg>
+                        </div>
+                        <div class="space-y-2">
+                            <h3 class="text-xl sm:text-2xl font-bold text-white">ТЦ и магазины</h3>
+                            <p class="text-sm sm:text-base text-[#B5BDC9] leading-relaxed">
+                                Наземные и крытые паркинги торговых центров и супермаркетов — ближайшие ряды к дверям и лифтам.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 3. Аэропорты и вокзалы -->
+                    <div class="reveal md:col-span-5 rounded-2xl bg-graphite-850 border border-graphite-700/80 p-6 sm:p-8 flex flex-col justify-between gap-6 hover:border-terracotta-line transition-colors">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-xs text-terracotta-light uppercase tracking-wider">03 · Транспорт</span>
+                            <svg class="w-5 h-5 text-terracotta-light" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                            </svg>
+                        </div>
+                        <div class="space-y-2">
+                            <h3 class="text-xl sm:text-2xl font-bold text-white">Аэропорты и вокзалы</h3>
+                            <p class="text-sm sm:text-base text-[#B5BDC9] leading-relaxed">
+                                Первая линия у терминалов аэропортов, железнодорожных вокзалов и пересадочных узлов.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 4. Госучреждения и клиники (широкая карточка) -->
+                    <div class="reveal md:col-span-7 rounded-2xl bg-graphite-850 border border-graphite-700/80 p-6 sm:p-8 flex flex-col justify-between gap-6 hover:border-mint-line transition-colors">
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-xs text-mint-light uppercase tracking-wider">04 · Социальная инфраструктура</span>
+                            <svg class="w-5 h-5 text-mint-light" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                            </svg>
+                        </div>
+                        <div class="space-y-2">
+                            <h3 class="text-xl sm:text-2xl font-bold text-white">Госучреждения и клиники</h3>
+                            <p class="text-sm sm:text-base text-[#B5BDC9] leading-relaxed">
+                                Поликлиники, больницы, центры «Мои документы», школы, вузы и административные здания по всему городу.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 5. Культура, спорт и парки -->
+                    <div class="reveal md:col-span-6 rounded-2xl bg-graphite-850 border border-graphite-700/80 p-6 sm:p-7 flex items-start justify-between gap-4 hover:border-graphite-600 transition-colors">
+                        <div class="space-y-1.5">
+                            <span class="font-mono text-xs text-[#9DA6B4] uppercase tracking-wider">05 · Досуг</span>
+                            <h3 class="text-lg sm:text-xl font-bold text-white">Культура, спорт и парки</h3>
+                            <p class="text-sm text-[#B5BDC9] leading-relaxed">
+                                Театры, концертные залы, музеи, стадионы, спортивные комплексы и входы в городские парки.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 6. Общественные паркинги -->
+                    <div class="reveal md:col-span-6 rounded-2xl bg-graphite-850 border border-graphite-700/80 p-6 sm:p-7 flex items-start justify-between gap-4 hover:border-graphite-600 transition-colors">
+                        <div class="space-y-1.5">
+                            <span class="font-mono text-xs text-[#9DA6B4] uppercase tracking-wider">06 · Деловые кварталы</span>
+                            <h3 class="text-lg sm:text-xl font-bold text-white">Общественные паркинги</h3>
+                            <p class="text-sm text-[#B5BDC9] leading-relaxed">
+                                Парковки общего пользования у бизнес-центров, жилых комплексов и общественных пространств.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 5. САМЫЕ ЗАГРУЖЕННЫЕ УЛИЦЫ МОСКВЫ (ДИНАМИЧЕСКИЙ И ПОВЫШЕННЫЙ ФИКС)  -->
+        <!-- =================================================================== -->
+        <section id="streets" class="py-16 sm:py-24 border-t border-graphite-700/60">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+
+                <div class="reveal flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                    <div class="space-y-3 max-w-2xl">
+                        <span class="font-mono text-xs uppercase tracking-widest text-terracotta-light">Загруженность 80–95%</span>
+                        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
+                            Самые загруженные улицы Москвы
+                        </h2>
+                        <p class="text-sm sm:text-base text-[#B0B8C5] leading-relaxed">
+                            На самых плотных участках города действуют динамический тариф и повышенный фикс — но на выделенных местах парковка остаётся доступной и бесплатной.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Два чётких терминальных блока: Динамический и Фикс -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                    <!-- Блок 1: Динамический тариф -->
+                    <div class="reveal rounded-2xl bg-graphite-900 border border-terracotta-line p-6 sm:p-8 flex flex-col justify-between gap-6">
+                        <div class="space-y-5">
+                            <div class="flex flex-wrap items-start justify-between gap-3 pb-5 border-b border-graphite-700/80">
+                                <div>
+                                    <span class="font-mono text-xs uppercase tracking-wider text-terracotta-light">Пиковая загрузка · 299 участков</span>
+                                    <h3 class="text-xl sm:text-2xl font-bold text-white mt-1">Динамический тариф</h3>
+                                </div>
+                                <span class="px-3 py-1.5 rounded-lg bg-terracotta-soft border border-terracotta-line font-mono text-sm font-semibold text-terracotta-light tabular-nums">
+                                    до 950 ₽/ч
+                                </span>
+                            </div>
+
+                            <p class="text-sm text-[#B5BDC9] leading-relaxed">
+                                Цена меняется в зависимости от числа свободных мест — на самых популярных точках центра обычная парковка почти всегда занята.
+                            </p>
+
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1.5 rounded-lg bg-graphite-800 border border-graphite-700 text-xs sm:text-sm text-[#E4E8EE]">ул. Ильинка</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-graphite-800 border border-graphite-700 text-xs sm:text-sm text-[#E4E8EE]">Новая площадь</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-graphite-800 border border-graphite-700 text-xs sm:text-sm text-[#E4E8EE]">пл. Тверская Застава</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-graphite-800 border border-graphite-700 text-xs sm:text-sm text-[#E4E8EE]">Арбатская площадь</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-graphite-800 border border-graphite-700 text-xs sm:text-sm text-[#E4E8EE]">Большая Ордынка</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-graphite-800 border border-graphite-700 text-xs sm:text-sm text-[#E4E8EE]">Пятницкая ул.</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-graphite-800 border border-graphite-700 text-xs sm:text-sm text-[#E4E8EE]">Болотная наб.</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-graphite-800 border border-graphite-700 text-xs sm:text-sm text-[#E4E8EE]">Никитский пер.</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-graphite-800 border border-graphite-700 text-xs sm:text-sm text-[#E4E8EE]">Рождественский б-р</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-graphite-700/80 space-y-2">
+                            <div class="flex justify-between text-xs font-mono">
+                                <span class="text-[#9DA6B4]">Загруженность обычных мест</span>
+                                <span class="text-terracotta-light tabular-nums">85–95%</span>
+                            </div>
+                            <div class="h-2 rounded-full bg-graphite-800 overflow-hidden">
+                                <div class="h-full w-[92%] rounded-full bg-terracotta"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Блок 2: Повышенный фиксированный тариф -->
+                    <div class="reveal rounded-2xl bg-graphite-900 border border-amberterm-line p-6 sm:p-8 flex flex-col justify-between gap-6">
+                        <div class="space-y-5">
+                            <div class="flex flex-wrap items-start justify-between gap-3 pb-5 border-b border-graphite-700/80">
+                                <div>
+                                    <span class="font-mono text-xs uppercase tracking-wider text-amberterm-light">Высокая загрузка · 08:00–21:00</span>
+                                    <h3 class="text-xl sm:text-2xl font-bold text-white mt-1">Повышенный фикс</h3>
+                                </div>
+                                <span class="px-3 py-1.5 rounded-lg bg-amberterm-soft border border-amberterm-line font-mono text-sm font-semibold text-amberterm-light tabular-nums">
+                                    400–650 ₽/ч
+                                </span>
+                            </div>
+
+                            <p class="text-sm text-[#B5BDC9] leading-relaxed">
+                                Загруженные центральные магистрали, привокзальные и деловые кварталы с повышенным дневным тарифом и плотной ротацией машин.
+                            </p>
+
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1.5 rounded-lg bg-graphite-800 border border-graphite-700 text-xs sm:text-sm text-[#E4E8EE]">ул. Тверская</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-graphite-800 border border-graphite-700 text-xs sm:text-sm text-[#E4E8EE]">Б. Дорогомиловская</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-graphite-800 border border-graphite-700 text-xs sm:text-sm text-[#E4E8EE]">Крымская наб.</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-graphite-800 border border-graphite-700 text-xs sm:text-sm text-[#E4E8EE]">ул. Льва Толстого</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-graphite-800 border border-graphite-700 text-xs sm:text-sm text-[#E4E8EE]">Богоявленский пер.</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-graphite-800 border border-graphite-700 text-xs sm:text-sm text-[#E4E8EE]">ул. Зацепа</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-graphite-800 border border-graphite-700 text-xs sm:text-sm text-[#E4E8EE]">ул. Фадеева</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-graphite-800 border border-graphite-700 text-xs sm:text-sm text-[#E4E8EE]">ул. Плющиха</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-graphite-800 border border-graphite-700 text-xs sm:text-sm text-[#E4E8EE]">Люсиновская ул.</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-graphite-700/80 space-y-2">
+                            <div class="flex justify-between text-xs font-mono">
+                                <span class="text-[#9DA6B4]">Загруженность обычных мест</span>
+                                <span class="text-amberterm-light tabular-nums">80–90%</span>
+                            </div>
+                            <div class="h-2 rounded-full bg-graphite-800 overflow-hidden">
+                                <div class="h-full w-[85%] rounded-full bg-amberterm"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- 6. ВИЗУАЛЬНОЕ СРАВНЕНИЕ ОДНИМ ВЗГЛЯДОМ                              -->
+        <!-- =================================================================== -->
+        <section id="compare" class="py-16 sm:py-24 border-t border-graphite-700/60 bg-graphite-900/50">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+
+                <div class="reveal flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                    <div class="space-y-3">
+                        <span class="font-mono text-xs uppercase tracking-widest text-mint-light">Сравнение одним взглядом</span>
+                        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
+                            Обычная парковка vs Выделенное место
+                        </h2>
+                    </div>
+
+                    <!-- Интерактивный выбор сценария -->
+                    <div class="flex flex-wrap gap-2" role="tablist" aria-label="Сценарий поездки">
+                        <button type="button" data-scene="center" class="scene-btn px-3.5 py-2 rounded-lg text-xs font-mono uppercase tracking-wider bg-mint text-graphite-950 font-semibold transition-colors">
+                            Центр
+                        </button>
+                        <button type="button" data-scene="mall" class="scene-btn px-3.5 py-2 rounded-lg text-xs font-mono uppercase tracking-wider bg-graphite-800 text-[#B5BDC9] border border-graphite-700 hover:text-white transition-colors">
+                            ТЦ
+                        </button>
+                        <button type="button" data-scene="airport" class="scene-btn px-3.5 py-2 rounded-lg text-xs font-mono uppercase tracking-wider bg-graphite-800 text-[#B5BDC9] border border-graphite-700 hover:text-white transition-colors">
+                            Аэропорт
+                        </button>
+                        <button type="button" data-scene="office" class="scene-btn px-3.5 py-2 rounded-lg text-xs font-mono uppercase tracking-wider bg-graphite-800 text-[#B5BDC9] border border-graphite-700 hover:text-white transition-colors">
+                            Деловая встреча
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Сравнительная таблица-панель (мгновенное считывание без лишнего текста) -->
+                <div class="reveal rounded-2xl bg-graphite-850 border border-graphite-700/80 overflow-hidden shadow-xl">
+
+                    <!-- Шапка колонок -->
+                    <div class="hidden sm:grid sm:grid-cols-12 border-b border-graphite-700/80 bg-graphite-900/80 px-6 py-4 text-xs font-mono uppercase tracking-wider">
+                        <div class="col-span-3 text-[#9DA6B4]">Параметр</div>
+                        <div class="col-span-4 text-terracotta-light">Обычная парковка</div>
+                        <div class="col-span-5 text-mint-light">Выделенное спецместо</div>
+                    </div>
+
+                    <!-- Строка 1: Время до парковки -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-6 items-center px-6 py-6 border-b border-graphite-700/70">
+                        <div class="sm:col-span-3">
+                            <span class="text-sm font-semibold text-white">Время поиска</span>
+                        </div>
+                        <div class="sm:col-span-4 space-y-2">
+                            <div class="flex items-baseline justify-between">
+                                <span class="sm:hidden text-xs font-mono text-terracotta-light">Обычная:</span>
+                                <span id="cmpOldTime" class="font-mono text-xl font-semibold text-terracotta-light tabular-nums">18–25 мин</span>
+                            </div>
+                            <div class="h-2.5 rounded-full bg-graphite-800 overflow-hidden">
+                                <div id="cmpOldTimeBar" class="bar-fill h-full rounded-full bg-terracotta" style="width: 92%"></div>
+                            </div>
+                        </div>
+                        <div class="sm:col-span-5 space-y-2">
+                            <div class="flex items-baseline justify-between">
+                                <span class="sm:hidden text-xs font-mono text-mint-light">Спецместо:</span>
+                                <span class="font-mono text-xl font-semibold text-mint-light tabular-nums">1 мин</span>
+                            </div>
+                            <div class="h-2.5 rounded-full bg-graphite-800 overflow-hidden">
+                                <div class="h-full w-[8%] rounded-full bg-mint"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Строка 2: Путь до входа -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-6 items-center px-6 py-6 border-b border-graphite-700/70">
+                        <div class="sm:col-span-3">
+                            <span class="text-sm font-semibold text-white">Путь пешком</span>
+                        </div>
+                        <div class="sm:col-span-4 space-y-2">
+                            <div class="flex items-baseline justify-between">
+                                <span class="sm:hidden text-xs font-mono text-terracotta-light">Обычная:</span>
+                                <span id="cmpOldWalk" class="font-mono text-lg font-semibold text-[#D6DCE5] tabular-nums">250–350 м</span>
+                            </div>
+                            <div class="h-2.5 rounded-full bg-graphite-800 overflow-hidden">
+                                <div id="cmpOldWalkBar" class="bar-fill h-full rounded-full bg-amberterm" style="width: 84%"></div>
+                            </div>
+                        </div>
+                        <div class="sm:col-span-5 space-y-2">
+                            <div class="flex items-baseline justify-between">
+                                <span class="sm:hidden text-xs font-mono text-mint-light">Спецместо:</span>
+                                <span id="cmpNewWalk" class="font-mono text-lg font-semibold text-mint-light tabular-nums">15 м · у входа</span>
+                            </div>
+                            <div class="h-2.5 rounded-full bg-graphite-800 overflow-hidden">
+                                <div class="h-full w-[10%] rounded-full bg-mint"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Строка 3: Стоимость -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-6 items-center px-6 py-6">
+                        <div class="sm:col-span-3">
+                            <span class="text-sm font-semibold text-white">Стоимость</span>
+                        </div>
+                        <div class="sm:col-span-4">
+                            <div class="flex items-baseline justify-between">
+                                <span class="sm:hidden text-xs font-mono text-terracotta-light">Обычная:</span>
+                                <span id="cmpOldCost" class="font-mono text-lg font-semibold text-terracotta-light tabular-nums">до 950 ₽/ч</span>
+                            </div>
+                        </div>
+                        <div class="sm:col-span-5">
+                            <div class="flex items-baseline justify-between">
+                                <span class="sm:hidden text-xs font-mono text-mint-light">Спецместо:</span>
+                                <span class="font-mono text-lg font-semibold text-mint-light tabular-nums">0 ₽</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- ПОДВАЛ                                                              -->
+    <!-- =================================================================== -->
+    <footer class="border-t border-graphite-700/70 bg-graphite-950 py-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-[#9DA6B4]">
+            <span>Москва · Парковка за минуту на территории города</span>
+            <a href="#top" class="px-3.5 py-2 rounded-lg bg-graphite-900 border border-graphite-700 text-[#D6DCE5] hover:border-mint-line hover:text-mint-light transition-colors">
+                Наверх ↑
+            </a>
+        </div>
+    </footer>
+
+    <!-- =================================================================== -->
+    <!-- ЛЁГКАЯ КЛИЕНТСКАЯ ЛОГИКА                                            -->
+    <!-- =================================================================== -->
+    <script>
+        /**
+         * Сценарии для блока мгновенного сравнения.
+         */
+        const COMPARE_SCENES = {
+            center: {
+                oldTime: '18–25 мин',
+                oldTimeW: '92%',
+                oldWalk: '250–350 м',
+                oldWalkW: '84%',
+                newWalk: '15 м · у входа',
+                oldCost: 'до 950 ₽/ч'
+            },
+            mall: {
+                oldTime: '15–20 мин',
+                oldTimeW: '80%',
+                oldWalk: 'Верхние уровни',
+                oldWalkW: '76%',
+                newWalk: 'У дверей и лифта',
+                oldCost: 'Тариф ТЦ'
+            },
+            airport: {
+                oldTime: '12–18 мин',
+                oldTimeW: '74%',
+                oldWalk: 'Дальние ряды',
+                oldWalkW: '78%',
+                newWalk: '1-я линия терминала',
+                oldCost: 'Тариф зоны'
+            },
+            office: {
+                oldTime: '15–20 мин',
+                oldTimeW: '82%',
+                oldWalk: 'Соседний переулок',
+                oldWalkW: '72%',
+                newWalk: 'Прямо у входа в БЦ',
+                oldCost: '400–650 ₽/ч'
+            }
+        };
+
+        /**
+         * Переключение сценария сравнения без смещения вёрстки.
+         */
+        function setCompareScene(sceneKey) {
+            const data = COMPARE_SCENES[sceneKey];
+            if (!data) return;
+
+            document.getElementById('cmpOldTime').textContent = data.oldTime;
+            document.getElementById('cmpOldTimeBar').style.width = data.oldTimeW;
+            document.getElementById('cmpOldWalk').textContent = data.oldWalk;
+            document.getElementById('cmpOldWalkBar').style.width = data.oldWalkW;
+            document.getElementById('cmpNewWalk').textContent = data.newWalk;
+            document.getElementById('cmpOldCost').textContent = data.oldCost;
+
+            document.querySelectorAll('.scene-btn').forEach(btn => {
+                const active = btn.getAttribute('data-scene') === sceneKey;
+                btn.className = active
+                    ? 'scene-btn px-3.5 py-2 rounded-lg text-xs font-mono uppercase tracking-wider bg-mint text-graphite-950 font-semibold transition-colors'
+                    : 'scene-btn px-3.5 py-2 rounded-lg text-xs font-mono uppercase tracking-wider bg-graphite-800 text-[#B5BDC9] border border-graphite-700 hover:text-white transition-colors';
+            });
+        }
+
+        /**
+         * Обновление индикатора прокрутки.
+         */
+        function handleScrollProgress() {
+            const bar = document.getElementById('scrollProgress');
+            if (!bar) return;
+            const total = document.documentElement.scrollHeight - window.innerHeight;
+            const pct = total > 0 ? Math.min(100, (window.scrollY / total) * 100) : 0;
+            bar.style.width = `${pct}%`;
+        }
+
+        /**
+         * Плавное появление блоков при прокрутке.
+         */
+        function initScrollReveal() {
+            const elements = document.querySelectorAll('.reveal');
+            if (!('IntersectionObserver' in window)) {
+                elements.forEach(el => el.classList.add('is-visible'));
+                return;
+            }
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            elements.forEach(el => observer.observe(el));
+        }
+
+        /**
+         * Инициализация интерфейса.
+         */
+        function initApp() {
+            try {
+                // Кнопки сценариев сравнения
+                document.querySelectorAll('.scene-btn').forEach(btn => {
+                    btn.addEventListener('click', () => setCompareScene(btn.getAttribute('data-scene')));
+                });
+                setCompareScene('center');
+
+                // Мобильное меню
+                const menuBtn = document.getElementById('mobileMenuBtn');
+                const menu = document.getElementById('mobileMenu');
+                if (menuBtn && menu) {
+                    menuBtn.addEventListener('click', () => menu.classList.toggle('hidden'));
+                    document.querySelectorAll('.mobile-link').forEach(link => {
+                        link.addEventListener('click', () => menu.classList.add('hidden'));
+                    });
+                }
+
+                // Прокрутка и плавное раскрытие секций
+                window.addEventListener('scroll', handleScrollProgress, { passive: true });
+                handleScrollProgress();
+                initScrollReveal();
+            } catch (err) {
+                console.error('Ошибка инициализации:', err);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>

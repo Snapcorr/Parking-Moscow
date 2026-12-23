@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15181d"><title>Парковка рядом · Москва</title>
+<style>
+:root{--mint:#8fe5bd;--gray:#b2bdc8;--warm:#f4ae8e;--line:#c5d5eb24;--pad:max(5.7vw,env(safe-area-inset-left));color-scheme:dark;scroll-behavior:smooth;scroll-padding-top:calc(64px + env(safe-area-inset-top));background:#15181d}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#f1f4f6;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3{letter-spacing:-.045em;line-height:1.07;font-weight:600;text-wrap:balance}
+h1{font-size:clamp(39px,11vw,64px)}h2{font-size:clamp(34px,9vw,52px)}h3{font-size:22px;letter-spacing:-.03em}p{color:var(--gray);text-wrap:pretty}em{color:var(--mint);font-style:normal}
+a,button{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .2s,background .25s,color .25s;touch-action:manipulation}
+a:active,button:active{transform:scale(.96)}button{cursor:pointer;font:inherit;background:none;border:0}a:focus-visible,button:focus-visible{outline:3px solid var(--mint);outline-offset:4px}
+svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{width:min(1140px,100% - 2 * var(--pad));margin:auto}
+header{position:sticky;top:0;z-index:10;background:#15181de8;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+header .wrap,.brand,.place,.pill,.between,footer{display:flex;align-items:center}
+header .wrap,.between,footer{justify-content:space-between}
+header .wrap{height:60px}.brand{font-size:18px;font-weight:600;gap:10px;letter-spacing:-.6px}
+.brand b{width:32px;height:32px;display:grid;place-items:center;color:#0e2920;background:linear-gradient(145deg,#b4f6d2,#62bf99);border-radius:10px;font:bold 23px Arial;box-shadow:inset 0 1px 1px #fff9}
+.place{font-size:14px;color:#c1cbd1;gap:6px}.place svg{color:var(--mint);width:17px}
+#progress{position:absolute;bottom:-1px;height:2px;background:var(--mint);width:100%;transform:scaleX(0);transform-origin:left}
+.hero{background:radial-gradient(ellipse at 50% 59%,#27413d75,transparent 60%),linear-gradient(165deg,#1f242c,#15181d 80%)}
+.hero .wrap{min-height:calc(100vh - 61px);min-height:calc(100svh - 61px - env(safe-area-inset-top));display:grid;align-content:space-evenly;gap:22px;text-align:center;padding:32px 0 max(32px,env(safe-area-inset-bottom))}
+.intro p{max-width:440px;margin:16px auto 0;font-size:clamp(16px,4.25vw,20px)}
+.clock{overflow:hidden;width:min(71vw,34svh,340px);min-width:216px;aspect-ratio:1;border-radius:50%;position:relative;display:grid;place-items:center;margin:auto;background:linear-gradient(145deg,#6b777c 0%,#272e34 24%,#0a0d10 63%,#384149);box-shadow:0 22px 36px -12px #000b,0 0 70px #74eebb15,inset 0 1px 2px #ffffff66,inset 0 -2px 4px #0009;isolation:isolate;container-type:inline-size}
+.clock:before,.clock:after{content:"";position:absolute;border-radius:50%;z-index:-1}
+.clock:before{inset:3%;background:radial-gradient(circle at 45% 16%,#2d3c40,#1a2026 62%,#101418);box-shadow:inset 0 5px 13px #000c,0 1px 1px #ffffff40}
+.clock:after{inset:7%;background:repeating-conic-gradient(from -.5deg,#8d9ba2 0 1deg,transparent 1deg 6deg);mask:radial-gradient(closest-side,transparent 91%,black 92%);-webkit-mask:radial-gradient(closest-side,transparent 91%,black 92%)}
+.clock svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(135deg);stroke-width:3}
+.track{stroke:#414c51}.arc{stroke:var(--mint);filter:drop-shadow(0 0 3px #74f8bd99);stroke-dasharray:157 220;animation:sweep 1.45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes sweep{from{stroke-dasharray:0 220}}
+.clock strong{font-size:33cqw;line-height:1;letter-spacing:-.08em;font-weight:500}.clock small{font-size:9cqw;letter-spacing:-.04em;margin-left:3.5cqw;color:var(--mint)}.clock div{margin-top:-4%}.clock span{display:block;color:#bcc9cc;font-size:5.3cqw;margin-top:3%}
+figcaption{font-size:14px;color:#b7c1ca;margin-top:20px}figcaption b{color:var(--warm);font-weight:500}
+.pill{justify-content:center;min-height:54px;padding:0 28px;color:#11271f;background:linear-gradient(#9aebc6,#7cd8af);border-radius:32px;font-weight:600;box-shadow:0 8px 32px #70dcaa16,inset 0 1px #fff8;margin:auto;width:min(100%,360px)}
+.pill:hover{background:#abf8d4}
+section.wrap,.block{padding-block:64px;border-top:1px solid var(--line)}
+.label{font:500 13px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--mint);margin-bottom:18px}
+.copy>p:not(.label){margin-top:20px;max-width:490px;font-size:17px}
+.split,.grid{display:grid;gap:32px}
+.row{display:grid;grid-template-columns:38px 1fr;gap:15px;padding:25px 0;border-bottom:1px solid var(--line)}
+.row:first-child{padding-top:0}.row:last-child{border:0;padding-bottom:0}.row svg{width:32px;height:32px;color:var(--mint);stroke-width:1.45}
+.row p,.grid p{margin-top:10px}
+.quota{background:radial-gradient(ellipse at 25% 42%,#29423f,#1d242b 55%,#181c22);border-block:1px solid var(--line)}
+.big{font-size:clamp(100px,27vw,165px);line-height:1;letter-spacing:-.075em;font-weight:500;color:var(--mint);text-shadow:0 4px 34px #70e7ab20}
+.bays{display:flex;margin:26px 3% 10px;transform:skew(-12deg);height:clamp(46px,13vw,80px);border-right:2px solid #879697}
+.bays i{flex:1;border-left:2px solid #879697;border-bottom:2px solid #879697}
+.bays i:first-child{display:grid;place-items:center;background:linear-gradient(#86edc010,#86edc054);border-color:var(--mint);color:var(--mint);font:bold 19px Arial}.bays i:nth-child(2){border-left-color:var(--mint)}
+.source{color:var(--mint);display:inline-flex;align-items:center;min-height:44px;margin-top:10px;font-size:15px;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#85dfbd77}
+.grid{gap:0;margin-top:30px}.grid article{padding:22px 0;border-top:1px solid var(--line)}.grid h3{font-size:20px}
+.rates{background:linear-gradient(140deg,#242931,#1b1f25)}
+.rate+.rate{margin-top:38px}.rate strong{font-size:clamp(32px,8vw,44px);color:var(--warm);letter-spacing:-.04em;font-weight:500;display:block;margin:10px 0}
+.bar{background:#38404a;border-radius:5px;overflow:hidden;height:6px;margin:12px 0}
+.bar i{display:block;height:100%;background:var(--warm);border-radius:5px;width:var(--w);transition:width .6s,transform 1s;transform-origin:left}
+.between{margin-top:20px;gap:10px;font-size:14px;color:#c7cfd7}.between b{white-space:nowrap}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:28px 0 22px}
+.tabs button{font-size:15px;border-radius:15px;background:#292e36;min-height:46px;color:#d0d7dc;padding:8px}
+.tabs button[aria-pressed=true]{color:#102c21;background:var(--mint);font-weight:600}
+.comparison{padding:22px 18px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,#292e36,#1b2026);box-shadow:0 20px 50px #05080a40,inset 0 1px #fff1}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dual>*{min-width:0}.dual>:last-child{color:var(--mint)}.dual:first-child{font-size:14px;color:#c1c9d2}
+.metric{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.metric p{font-size:14px;margin-bottom:8px}.metric .dual{font-size:clamp(16px,4.4vw,21px);line-height:1.3;font-weight:500;letter-spacing:-.02em}
+.metric .dual span{display:block;min-height:2.6em}.metric .bar{margin-bottom:0}.dual>:last-child i{background:var(--mint)}
+#compare{padding-bottom:80px}footer{padding:20px 0 calc(20px + env(safe-area-inset-bottom));border-top:1px solid var(--line);font-size:14px;color:#b0bdc7;gap:16px}footer a{padding:12px 0}
+@media(min-width:800px){
+header .wrap{height:74px}.hero .wrap{min-height:clamp(610px,79svh,820px);grid-template-columns:52% 45%;gap:32px 3%;grid-template-rows:auto auto;text-align:left;align-content:center}
+h1{font-size:clamp(52px,6.1vw,86px)}.intro{align-self:end}.intro p{margin:24px 0 0}.hero figure{grid-row:1/3;grid-column:2;text-align:center;align-self:center}.clock{width:min(34vw,442px)}.pill{align-self:start;margin:0;width:fit-content}
+section.wrap,.block{padding-block:96px}.split{grid-template-columns:43% 50%;gap:7%}.copy{position:sticky;top:120px;align-self:start}.grid{grid-template-columns:repeat(3,1fr);column-gap:5%;margin-top:46px}.grid article{padding:32px 0}.tabs{grid-template-columns:repeat(4,1fr);margin-top:0}.comparison{padding:30px}.metric .dual span{min-height:1.5em}.dual{gap:32px}figcaption{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){.reveal{transition:opacity .65s,transform .7s cubic-bezier(.2,.7,.2,1)}.before{opacity:0;transform:translateY(24px)}.before .bar i{transform:scaleX(0)}.row svg{transition:transform .7s .1s}.before svg{transform:scale(.55) translateY(18px)}.pill{animation:rise .7s .15s backwards}@keyframes rise{from{opacity:0;transform:translateY(15px)}}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style></head>
+<body><header><div class="wrap"><a href="#top" class="brand"><b>P</b>Парковка рядом</a><span class="place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Москва</span></div><div id="progress"></div></header>
+<main id="top">
+<div class="hero"><div class="wrap">
+<div class="intro"><h1>Парковка<br><em>за минуту</em></h1>
+<p>Помогу внести ваш автомобиль в реестр для бесплатной парковки на выделенных местах в Москве.</p></div>
+<figure><div class="clock"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="35" stroke-dasharray="165 220"/><circle class="arc" cx="50" cy="50" r="35"/></svg><div><strong>1<small>мин</small></strong><span>на поиск места</span></div></div>
+<figcaption>Пример поездки · вместо <b>15–20 мин</b> поиска</figcaption></figure>
+<a class="pill" href="#how">Как это работает</a></div></div>
+<section class="wrap split" id="how"><div class="copy"><p class="label">Перед поездкой</p><h2>Три простых условия</h2><p>Льготой пользуется человек с инвалидностью, имеющий право на бесплатную парковку, или водитель, который его перевозит.</p><p>Ориентировочный срок подготовки и подачи заявления — 3–5 дней.</p></div>
+<div><article class="row"><svg viewBox="0 0 24 24"><path d="M14 2H4v20h9M14 2v6h6l-6-6m6 6v4M8 12h5m-5 4h3m3 2 3 3 5-6"/></svg><div><h3>Автомобиль в реестре</h3><p>Укажем марку и госномер в заявлении. После подтверждения сверим данные автомобиля в Федеральном реестре инвалидов.</p></div></article>
+<article class="row"><svg viewBox="0 0 24 24"><path d="M3 11l2-6h14l2 6M3 11h18l1 3v5H2v-5l1-3ZM4 19v2m16-2v2M5 15h2m10 0h2M2 9h1m18 0h1"/></svg><div><h3>Номера хорошо видны</h3><p>Проверьте оба номера. Камеры и контролёры должны видеть все буквы и цифры.</p></div></article>
+<article class="row"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="11" cy="7" r="1"/><path d="M11 10v3h4l2 4m-8-6a4 4 0 1 0 5 5"/></svg><div><h3>Знак «Инвалид»</h3><p>Установите жёлтый знак спереди или сзади автомобиля так, чтобы он был виден снаружи.</p></div></article></div></section>
+<div class="quota block"><div class="wrap split"><div><p class="label">Не менее</p><div class="big"><span id="count">10</span>%</div><div class="bays" aria-hidden="true"><i>P</i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="copy"><h2>Каждое десятое место</h2><p>На парковках общего пользования для людей с инвалидностью выделяют не менее 10% мест и как минимум одно место.</p><p>Если такое место свободно, по льготе вы паркуетесь за <em>0 ₽</em>. Обычные места оплачиваются по тарифу.</p><a class="source" href="https://www.consultant.ru/document/cons_doc_LAW_8559/1f3d91284a26982ce51392b5fd178e392fe53404/">Статья 15 закона № 181-ФЗ</a></div></div></div>
+<section class="wrap"><h2>Где искать места</h2><div class="grid">
+<article><h3>Городские улицы</h3><p>В центре, на бульварах, набережных и Садовом кольце ориентируйтесь на знаки и разметку.</p></article>
+<article><h3>ТЦ и магазины</h3><p>На открытых и крытых стоянках проверьте места возле входов и лифтов.</p></article>
+<article><h3>Аэропорты и вокзалы</h3><p>Перед поездкой уточните, где расположены места у терминала и как выехать через шлагбаум.</p></article>
+<article><h3>Учреждения и клиники</h3><p>У поликлиник, больниц, школ, вузов и центров «Мои документы» проверьте схему подъезда.</p></article>
+<article><h3>Культура, спорт и парки</h3><p>Ищите обозначенные места у театров, музеев, концертных залов, стадионов и входов в парки.</p></article>
+<article><h3>Деловые кварталы</h3><p>У бизнес-центров и жилых комплексов проверьте, открыт ли паркинг для общего пользования.</p></article>
+</div></section>
+<div class="rates block"><div class="wrap split"><div class="copy"><p class="label">Час пик</p><h2>Загруженные улицы Москвы</h2><p>Примеры из расчёта для центра города. Загрузка, число участков и диапазоны цен приведены для сравнения. Тариф конкретного места проверьте в приложении «Парковки России».</p><a class="source" href="https://parking.mos.ru/parking/street/rules/">Городские тарифы</a></div>
+<div><article class="rate"><h3>Динамический тариф</h3><strong>до 950 ₽/ч</strong><p>В примере 299 участков. Среди них Ильинка, Новая площадь, площадь Тверская Застава, Арбатская площадь, Большая Ордынка, Пятницкая, Болотная набережная, Никитский переулок и Рождественский бульвар.</p><div class="between">Занято обычных мест<b>85–95%</b></div><div class="bar"><i style="--w:90%"></i></div></article>
+<article class="rate"><h3>Повышенный фиксированный тариф</h3><strong>400–650 ₽/ч</strong><p>Дневной сценарий с 08:00 до 21:00. Тверская, Большая Дорогомиловская, Крымская набережная, улица Льва Толстого, Богоявленский переулок, Зацепа, улица Фадеева, Плющиха и Люсиновская.</p><div class="between">Занято обычных мест<b>80–90%</b></div><div class="bar"><i style="--w:85%"></i></div></article></div></div></div>
+<section class="wrap split" id="compare"><div class="copy"><p class="label">Сравнение</p><h2>Сколько времени вы сэкономите?</h2><p>Выберите поездку. В этих примерах выделенное место у входа свободно. Время поиска, расстояния и расходы зависят от ситуации.</p></div>
+<div><div class="tabs" role="group" aria-label="Цель поездки"><button data-scene="center">Центр</button><button data-scene="mall">ТЦ</button><button data-scene="airport">Аэропорт</button><button data-scene="office">Деловая встреча</button></div>
+<div class="comparison" aria-live="polite"><div class="dual"><span>Обычное место</span><span>Выделенное</span></div>
+<div class="metric"><p>Время поиска</p><div class="dual"><div><span id="cmpOldTime"></span><div class="bar"><i id="cmpOldTimeBar"></i></div></div><div><span>1 мин</span><div class="bar"><i style="--w:4%"></i></div></div></div></div>
+<div class="metric"><p>Путь пешком</p><div class="dual"><div><span id="cmpOldWalk"></span><div class="bar"><i id="cmpOldWalkBar"></i></div></div><div><span id="cmpNewWalk"></span><div class="bar"><i style="--w:5%"></i></div></div></div></div>
+<div class="metric"><p>Стоимость</p><div class="dual"><div id="cmpOldCost"></div><div>0 ₽</div></div></div>
+</div></div></section></main>
+<footer class="wrap"><a href="https://parking.mos.ru/parking/street/disabled/">Правила «Московского паркинга»</a><a href="#top">Наверх</a></footer>
+<script>
+        const COMPARE_SCENES = {
+            center: {
+                oldTime: '18–25 мин',
+                oldTimeW: '92%',
+                oldWalk: '250–350 м',
+                oldWalkW: '84%',
+                newWalk: '15 м · у входа',
+                oldCost: 'до 950 ₽/ч'
+            },
+            mall: {
+                oldTime: '15–20 мин',
+                oldTimeW: '80%',
+                oldWalk: 'Верхние уровни',
+                oldWalkW: '76%',
+                newWalk: 'У дверей и лифта',
+                oldCost: 'Тариф ТЦ'
+            },
+            airport: {
+                oldTime: '12–18 мин',
+                oldTimeW: '74%',
+                oldWalk: 'Дальние ряды',
+                oldWalkW: '78%',
+                newWalk: '1-я линия терминала',
+                oldCost: 'Тариф зоны'
+            },
+            office: {
+                oldTime: '15–20 мин',
+                oldTimeW: '82%',
+                oldWalk: 'Соседний переулок',
+                oldWalkW: '72%',
+                newWalk: 'Прямо у входа в БЦ',
+                oldCost: '400–650 ₽/ч'
+            }
+        };
+const el=id=>document.getElementById(id),tabs=document.querySelectorAll('[data-scene]');
+function setCompareScene(key){
+ const d=COMPARE_SCENES[key];
+ for(const name of ['OldTime','OldWalk','NewWalk','OldCost']){
+ const k=name[0].toLowerCase()+name.slice(1);
+ el('cmp'+name).textContent=d[k];
+ if(d[k+'W'])el('cmp'+name+'Bar').style.width=d[k+'W'];
+ }
+ tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scene===key)))
+}
+tabs.forEach(b=>b.onclick=()=>setCompareScene(b.dataset.scene));setCompareScene('center');
+function progress(){el('progress').style.transform='scaleX('+Math.max(0,Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)))+')'}
+addEventListener('scroll',progress,{passive:true});addEventListener('resize',progress);progress()
+if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{
+ if(!e.isIntersecting)return;
+ e.target.classList.remove('before');observer.unobserve(e.target)
+ if(e.target.classList.contains('big')){
+ const t=performance.now();function tick(now){let v=Math.max(0,Math.min(1,(now-t)/850));el('count').textContent=Math.round(10*(1-(1-v)**3));if(v<1)requestAnimationFrame(tick)}requestAnimationFrame(tick)
+ }
+ }),{threshold:.1});
+ document.querySelectorAll('.row,.big,.grid article,.rate,.comparison').forEach(n=>{n.classList.add('reveal','before');observer.observe(n)})
+}
+</script></body></html>
