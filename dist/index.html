@@ -188,7 +188,7 @@ header .wrap{gap:10px}.area{font-size:14px;color:var(--gray);text-align:right}
 .road:after{content:'';position:absolute;bottom:10%;left:4%;width:92%;border-top:2px dashed #ffbb6699}
 .park{border:solid #c8d4dc88;border-width:2px 0 0 2px;aspect-ratio:1/2.15;display:grid;place-items:center}
 .park:last-child{border-right:2px solid #c8d4dc88}
-.park:nth-child(5){background:linear-gradient(#46c196,#29705a);box-shadow:0 0 22px #47f4b780;outline:2px solid #98f5cd;font:bold clamp(17px,4vw,30px) Arial}
+.park:nth-child(5){background:linear-gradient(135deg,#2275ed,#1045ad);color:white;box-shadow:0 0 22px #287effa8;outline:2px solid #a9ceff;font:bold clamp(17px,4vw,30px) Arial}
 .park b{width:73%;height:84%;border-radius:30% 30% 20% 20%;background:linear-gradient(90deg,#43515e,#9eafbb 48%,#556371);box-shadow:2px 5px 5px #080e16bd,inset 0 2px #ced6d9;position:relative}
 .park b:after{content:'';position:absolute;inset:19% 9% 13%;background:linear-gradient(#15212b,#31414c 26%,#9babb7 29%,#718491 73%,#15212b 76%);border-radius:30%}
 .park:nth-child(3n) b{filter:brightness(.65)}
@@ -297,8 +297,27 @@ header .wrap{gap:10px}.area{font-size:14px;color:var(--gray);text-align:right}
 .permit-check a{display:flex;align-items:center;justify-content:center;gap:12px;margin:auto;width:min(100%,350px);min-height:56px;padding:14px 8px;border-radius:17px;background:linear-gradient(120deg,#195ecd,#174bb5);color:white;font-size:17px;font-weight:600;text-decoration:none;box-shadow:0 5px 24px #196ce02e}
 .permit-check a:hover{filter:brightness(1.12)}
 .permit-check a:focus-visible{outline:3px solid white;outline-offset:4px}
+
+#quota p.tenth{color:#eef6ff;font-size:clamp(21px,5.6vw,29px);font-weight:600;letter-spacing:-.025em;line-height:1.24;text-wrap:balance}
+.rate-card{display:flex;flex-direction:column;align-items:center;justify-content:center;width:min(244px,82vw);aspect-ratio:4/3;text-align:center;border-radius:22px;padding:12px;border:1px solid #83c5ff85;background:radial-gradient(ellipse at 50% 0%,#2d639376,transparent 85%),#142032f5;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 30px #0004,0 0 24px #3399ff38,inset 0 1px #ffffff21;font-size:15px;line-height:1.28;color:#f1f7ff;text-wrap:balance}
+.rate-card[hidden]{display:none}
+.rate-card b{font-size:18px;letter-spacing:-.02em;margin-bottom:8px}
+.rate-card span{display:block;font-size:37px;line-height:1.1;color:#a0d9ff;text-shadow:0 0 15px #61bcff60}
+.rate-card small{color:#cddded;font-size:14px;border-top:1px solid #a0d9ff3d;padding-top:7px;margin-top:8px}
+#dailyRate{position:fixed;z-index:15;bottom:calc(8px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);pointer-events:none}
+#payRate{margin:24px auto 0}
+@media(prefers-reduced-motion:no-preference){
+#dailyRate{animation:rateIn 4.8s ease-in-out both}
+@keyframes rateIn{0%{opacity:0;transform:translate(-50%,22px) scale(.96)}12%,89%{opacity:1;transform:translateX(-50%)}100%{opacity:0;transform:translate(-50%,12px)}}
+#payRate{overflow:hidden;animation:payIn 11s ease-in-out both,foldRate .5s 10.5s ease-in-out forwards}
+@keyframes foldRate{from{max-height:190px}to{max-height:0;padding-block:0;border-width:0;margin-top:0}}
+@keyframes payIn{0%{opacity:0;transform:translateY(14px) scale(.97)}6%,94%{opacity:1;transform:none}100%{opacity:0;transform:translateY(6px)}}
+#payment .saving.flash{animation:saveGlow 1.15s ease-in-out}
+@keyframes saveGlow{0%,100%{transform:scale(1)}43%{transform:scale(1.05);border-color:#94d6ff;box-shadow:0 0 28px #2589ff77,inset 0 0 26px #369aff42}}
+}
 </style></head>
 <body><header><div class="wrap"><a href="#top" class="brand"><b>P</b>Moscow-Parking</a><span class="area">Москва и Новая Москва</span></div><div id="progress"></div></header>
+<aside id="dailyRate" class="rate-card" hidden><b><span>≈ 550 ₽</span> в сутки</b>На специальных местах по всей Москве<small>При оплате за год</small></aside>
 <main id="top">
 <div class="hero"><div class="wrap">
 <div class="intro"><h1>Парковка<br><em>за минуту</em></h1>
@@ -328,7 +347,7 @@ header .wrap{gap:10px}.area{font-size:14px;color:var(--gray);text-align:right}
 <figcaption>Москва и Новая Москва<br><b>Все городские парковки</b></figcaption></figure>
 </div></div>
 <section id="quota" class="wrap split">
-<div><h2>Не менее <em>10% <span>мест</span></em></h2><p>Даже на стоянке общего пользования на пять машин есть хотя бы одно специальное место.</p></div>
+<div><h2>Не менее <em>10% <span>мест</span></em></h2><p class="tenth">Каждое десятое место зарезервировано под разрешение.</p><p>Даже на стоянке общего пользования на пять машин есть хотя бы одно специальное место.</p></div>
 <div class="deck" role="img" aria-label="Одно выделенное место из десяти"><div class="road"><i class="park"><b></b></i><i class="park"></i><i class="park"><b></b></i><i class="park"><b></b></i><i class="park">P</i><i class="park"></i><i class="park"><b></b></i><i class="park"></i><i class="park"><b></b></i><i class="park"><b></b></i></div></div>
 <div class="city-stats" id="city-stats">
 <h3>Более <em>20 000</em> выделенных мест по всей Москве</h3>
@@ -354,7 +373,7 @@ header .wrap{gap:10px}.area{font-size:14px;color:var(--gray);text-align:right}
 <div class="annual"><h3>Абонемент на год</h3><strong>200 000 ₽</strong>
 </div>
 <div class="saving"><b>−33%</b><span>Экономия при оплате за год<small>100 000 ₽</small></span></div>
-</div></section>
+</div><aside id="payRate" class="rate-card" hidden><b><span>≈ 550 ₽</span> в сутки</b>На специальных местах по всей Москве<small>При оплате за год</small></aside></section>
 <section class="wrap split service" id="process"><div><p class="label">Оформление</p><h2>Сначала запись в реестре, потом оплата</h2></div>
 <ol class="timeline"><li><h3>Пришлите СТС</h3><p>Нужны фотографии свидетельства о регистрации автомобиля с обеих сторон.</p></li>
 <li><h3>Дождёмся обновления реестра</h3><p>После подачи заявления обновление данных занимает ориентировочно <strong>3–5 дней</strong>. Я сверю запись с СТС и подготовлю распечатку.</p></li>
@@ -461,6 +480,54 @@ if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduc
  if(!e.isIntersecting)return;
  e.target.classList.remove('before');observer.unobserve(e.target)
  }),{threshold:.1});
- document.querySelectorAll('.deck,#scenes,.timeline li,.annual,.changes,.portrait').forEach(n=>{n.classList.add('reveal','before');observer.observe(n)})
+ document.querySelectorAll('.deck,#scenes,.timeline li,.changes,.portrait').forEach(n=>{n.classList.add('reveal','before');observer.observe(n)})
 }
+
+(()=>{
+ const banner=document.getElementById('dailyRate'),dial=document.querySelector('.hero .clock');
+ const saving=document.querySelector('#payment .saving');
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ let shown=false;
+ function expire(){
+  banner.hidden=true;
+  removeEventListener('scroll',showRate);
+  removeEventListener('resize',showRate);
+ }
+ function showRate(){
+  if(!shown && scrollY<12)return;
+  if((!shown && location.hash && location.hash!=='#top') || scrollY>=document.querySelector('.hero').offsetHeight){expire();return}
+  banner.hidden=false;
+  const bottom=dial.getBoundingClientRect().bottom;
+  if(bottom+8>innerHeight-banner.offsetHeight-parseFloat(getComputedStyle(banner).bottom)){
+   if(shown)expire();else banner.hidden=true;
+   return;
+  }
+  if(shown)return;
+  shown=true;
+  setTimeout(expire,4800);
+ }
+ addEventListener('scroll',showRate,{passive:true});
+ addEventListener('resize',showRate);
+ if('IntersectionObserver' in window){
+  let armed=true;
+  const paymentCard=document.getElementById('payRate');
+  let timer,ready=true;
+  new IntersectionObserver(([entry])=>{
+   if(!entry.isIntersecting){
+    ready=true;
+   }else if(entry.intersectionRatio>=.55 && ready){
+    expire();
+    ready=false;clearTimeout(timer);paymentCard.hidden=false;
+    timer=setTimeout(()=>{paymentCard.hidden=true},11000);
+   }
+  },{threshold:[0,.55],rootMargin:'-74px 0px 0px 0px'}).observe(saving);
+  new IntersectionObserver(([entry])=>{
+   if(!entry.isIntersecting){armed=true;saving.classList.remove('flash')}
+   else if(armed&&entry.intersectionRatio>=.65){
+    armed=false;
+    if(!motion.matches)saving.classList.add('flash');
+   }
+  },{threshold:[0,.65],rootMargin:'-74px 0px 0px 0px'}).observe(saving);
+ }
+})();
 </script></body></html>
