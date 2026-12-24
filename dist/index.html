@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="ru"><head>
+<meta name="version" content="4.35">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#15181d"><title>Moscow-Parking · Москва и Новая Москва</title>
 <style>
@@ -529,5 +530,63 @@ if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduc
    }
   },{threshold:[0,.65],rootMargin:'-74px 0px 0px 0px'}).observe(saving);
  }
+})();
+</script><script id="mp-analytics">
+(() => {
+  'use strict';
+  if (window.mpVisitActive || location.origin !== 'https://parking-moscow.vercel.app' ||
+      navigator.webdriver || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+  try { if(localStorage.getItem('mp-off') === '1') return; } catch {return;}
+  window.mpVisitActive = true;
+  const endpoint = 'https://analytics.vizit.moscow/visit.php';
+  const ua = navigator.userAgent;
+  const device = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints>1) ? 'iPad' :
+    ['Android','Windows','Mac','Linux'].find(x=>ua.includes(x)) || 'Other';
+  const browser = /Edg/.test(ua)?'Edge':/Firefox|FxiOS/.test(ua)?'Firefox':/Chrome|CriOS/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'Other';
+  const tag = new URLSearchParams(location.search).get('utm_source')?.toLowerCase();
+  const ref = document.referrer ? new URL(document.referrer).hostname : '';
+  const source = new Map([['telegram','Telegram'],['whatsapp','WhatsApp'],['vk','VK'],['google','Google'],['yandex','Яндекс']]).get(tag)
+    || (/(^|\.)(t\.me|telegram\.org)$/.test(ref)?'Telegram':/(^|\.)(wa\.me|whatsapp\.com)$/.test(ref)?'WhatsApp':/(^|\.)google\./.test(ref)?'Google':
+    /(^|\.)yandex\./.test(ref)?'Яндекс':/(^|\.)vk\.com$/.test(ref)?'VK':ref?'Другой сайт':'Неизвестно');
+  let state, start, timer, priceSeen = false;
+  try {state=JSON.parse(sessionStorage.getItem('mp-visit'));} catch {}
+  function send(){
+    if(start===undefined)return;
+    const now=Date.now();
+    if(now-state.last>=180000) {
+      state={id:crypto.randomUUID().replaceAll('-',''),flags:0,ms:0,source};
+      start=now;
+    }
+    state.ms+=Math.max(0,Math.min(now-start,35000));
+    start=state.last=now;
+    if(priceSeen)state.flags|=1;
+    try {sessionStorage.setItem('mp-visit',JSON.stringify(state));} catch {}
+    const body=JSON.stringify({id:state.id,device,browser,source:state.source,flags:state.flags,seconds:Math.floor(state.ms/1000)});
+    fetch(endpoint,{method:'POST',body,credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{});
+  }
+  function resume(){
+    if(document.hidden||start!==undefined)return;
+    start=Date.now();
+    if(!state||start-state.last>=180000||state.ms>=86300000)
+      state={id:crypto.randomUUID().replaceAll('-',''),flags:0,ms:0,source};
+    send();timer=setInterval(send,30000);
+  }
+  function pause(){send();clearInterval(timer);start=undefined;}
+  document.addEventListener('visibilitychange',()=>document.hidden?pause():resume());
+  addEventListener('pagehide',pause); addEventListener('pageshow',resume);
+  document.addEventListener('click',e=>{
+    if(!e.isTrusted||!state)return;
+    const button=e.target.closest('#scenes button');
+    const i=button?[...document.querySelectorAll('#scenes button')].indexOf(button):-1;
+    const bit=i>=0&&i<8?64<<i:e.target.closest('.tablet-screen')?2:e.target.closest('.telegram')?4:
+      e.target.closest('.wa')?8:e.target.closest('.permit-check a')?16:e.target.closest('.parking-rules')?32:0;
+    if(bit&&!(state.flags&bit)){state.flags|=bit;send();}
+  },true);
+  resume();
+  const price=document.querySelector('#payment .offers');
+  if(price && 'IntersectionObserver' in window)new IntersectionObserver(([e])=>{
+    priceSeen=e.intersectionRatio>=.35;
+    if(priceSeen&&state&&!(state.flags&1))send();
+  },{threshold:[0,.35]}).observe(price);
 })();
 </script></body></html>
